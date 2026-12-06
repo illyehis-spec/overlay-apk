@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Day Planner</title>
+<meta name="theme-color" content="#121318"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Day Planner"/>
+<style>
+html{font-size:17px;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{width:0}
+:root{
+  color-scheme:dark;
+  --md-primary:#B8C4FF;--md-on-primary:#1A2760;--md-primary-container:#31407B;--md-on-primary-container:#DDE1FF;
+  --md-secondary-container:#444559;--md-on-secondary-container:#E1E0F9;
+  --md-surface:#121318;--md-on-surface:#E4E1E9;--md-on-surface-var:#C6C5D0;
+  --md-sc-low:#1B1B21;--md-sc:#1F1F25;--md-sc-high:#292A2F;--md-sc-highest:#34343A;
+  --md-outline:#90909A;--md-outline-var:#45464F;
+  --md-error:#FFB4AB;--md-error-container:#93000A;--md-success:#7ADB9B;--md-warn:#FFB95C;--md-tertiary:#E6BAD7;
+  --md-shadow:0 1px 3px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.3);
+  --bg:var(--md-surface);--text:var(--md-on-surface);--muted:var(--md-on-surface-var);--card:var(--md-sc-low);
+  --border:var(--md-outline-var);--hover:var(--md-sc-high);--primary:var(--md-primary);--pt:var(--md-primary-container);
+  --on-primary:var(--md-on-primary);--danger:var(--md-error);--success:var(--md-success);--warning:var(--md-warn);
+}
+body.lm{
+  color-scheme:light;
+  --md-primary:#4455A9;--md-on-primary:#FFFFFF;--md-primary-container:#DDE1FF;--md-on-primary-container:#001257;
+  --md-secondary-container:#E1E0F9;--md-on-secondary-container:#191A2C;
+  --md-surface:#FBF8FF;--md-on-surface:#1B1B21;--md-on-surface-var:#45464F;
+  --md-sc-low:#F5F2FA;--md-sc:#EFEDF4;--md-sc-high:#E9E7EF;--md-sc-highest:#E4E1E9;
+  --md-outline:#767680;--md-outline-var:#C6C5D0;
+  --md-error:#BA1A1A;--md-error-container:#FFDAD6;--md-success:#1B6E3C;--md-warn:#8A5100;--md-tertiary:#7D5260;
+  --md-shadow:0 1px 3px rgba(0,0,0,.15),0 4px 12px rgba(0,0,0,.1);
+}
+body{font-family:Roboto,'Google Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--md-surface);color:var(--md-on-surface);display:flex;justify-content:center;height:100vh;height:100dvh;overflow:hidden;line-height:1.5;-webkit-font-smoothing:antialiased}
+#app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.screen{display:none;flex:1;overflow-y:auto;padding:20px 16px;padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6.6rem)}
+.screen.active{display:block}
+@keyframes slideL{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideR{from{transform:translateX(-34px);opacity:0}to{transform:none;opacity:1}}
+.screen.in-l{animation:slideL .25s ease}
+.screen.in-r{animation:slideR .25s ease}
+
+/* top app bar */
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:.5rem}
+.hdr-title{font-size:1.75rem;font-weight:400;line-height:1.2}
+.hdr-sub{font-size:.8rem;color:var(--md-on-surface-var)}
+.icon-btn{position:relative;width:2.9rem;height:2.9rem;border-radius:50%;background:transparent;border:none;color:var(--md-on-surface-var);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.35rem;overflow:hidden;flex-shrink:0}
+.icon-btn:active{background:var(--md-sc-highest)}
+.icon-btn svg{width:24px;height:24px}
+
+/* navigation bar */
+.tab-bar{display:flex;background:var(--md-sc);padding:.6rem .5rem calc(env(safe-area-inset-bottom,0px) + .75rem);position:absolute;bottom:0;left:0;right:0;z-index:50}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:.25rem;background:none;border:none;color:var(--md-on-surface-var);font-size:.72rem;font-weight:500;cursor:pointer;font-family:inherit;padding:0}
+.tab-btn .pillbox{width:3.6rem;height:2rem;border-radius:1rem;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.tab-btn.active{color:var(--md-on-surface);font-weight:700}
+.tab-btn.active .pillbox{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.tab-btn svg{width:24px;height:24px}
+
+/* FAB */
+.fab{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 5.9rem);width:3.7rem;height:3.7rem;border-radius:1.15rem;background:var(--md-primary-container);color:var(--md-on-primary-container);border:none;font-size:2rem;line-height:1;cursor:pointer;box-shadow:var(--md-shadow);z-index:60;transition:transform .2s;display:flex;align-items:center;justify-content:center}
+.fab.open{transform:rotate(45deg)}
+.dial{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 10.1rem);display:none;flex-direction:column;align-items:flex-end;gap:.6rem;z-index:61}
+.dial.show{display:flex}
+.dial button{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border:none;border-radius:1rem;padding:.85rem 1.2rem;font-size:.9rem;font-weight:500;font-family:inherit;cursor:pointer;box-shadow:var(--md-shadow)}
+.scrim{display:none;position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:55}
+.scrim.show{display:block}
+
+/* cards */
+.card{background:var(--md-sc-low);color:var(--md-on-surface);border-radius:1.1rem;padding:1rem 1.05rem;margin-bottom:.7rem;border:1px solid transparent}
+.task{cursor:pointer;transition:background .15s}
+.task:active{background:var(--md-sc-high)}
+.task.now{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.task.now .task-time{color:var(--md-on-primary-container);opacity:.8}
+.task-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+.task-title{font-weight:500;font-size:1.05rem}
+.task-time{font-size:.78rem;color:var(--md-on-surface-var);margin-top:.15rem}
+
+/* activity colour dot */
+.act-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:.35rem}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;padding:.18rem .6rem;border-radius:.5rem;font-size:.7rem;font-weight:500;background:var(--md-secondary-container);color:var(--md-on-secondary-container);white-space:nowrap}
+.pill-ok{background:color-mix(in srgb,var(--md-success) 22%,transparent);color:var(--md-success)}
+.pill-stop{background:color-mix(in srgb,var(--md-error) 20%,transparent);color:var(--md-error)}
+.pill-warn{background:color-mix(in srgb,var(--md-warn) 22%,transparent);color:var(--md-warn)}
+.pill-un{background:color-mix(in srgb,var(--md-tertiary) 25%,transparent);color:var(--md-tertiary)}
+
+/* progress bar */
+.bar{height:5px;border-radius:999px;background:var(--md-sc-highest);margin-top:.7rem;overflow:hidden}
+.bar>div{height:100%;background:var(--md-primary);border-radius:999px;transition:width .3s}
+
+.empty{text-align:center;color:var(--md-on-surface-var);padding:4.5rem 1rem;font-size:.95rem;background:var(--md-sc-low);border-radius:1.25rem}
+
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.65rem 1.3rem;border-radius:999px;border:none;font-size:.88rem;font-weight:500;cursor:pointer;font-family:inherit;background:var(--md-primary);color:var(--md-on-primary);overflow:hidden;transition:box-shadow .15s,filter .15s}
+.btn:active{filter:brightness(.92)}
+.btn-g{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.btn-d{background:transparent;border:1px solid var(--md-error);color:var(--md-error)}
+.btn-s{padding:.4rem .85rem;font-size:.78rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* text fields */
+.inp{width:100%;background:transparent;border:1px solid var(--md-outline);border-radius:.8rem;padding:.8rem .9rem;color:var(--md-on-surface);font-size:.98rem;margin-bottom:.7rem;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+.inp:focus{border-color:var(--md-primary);box-shadow:inset 0 0 0 1px var(--md-primary)}
+select.inp{appearance:auto}
+textarea.inp{min-height:4.6rem;resize:vertical}
+label.lbl{display:block;font-size:.75rem;color:var(--md-on-surface-var);margin:.2rem 0 .3rem 2px;font-weight:500}
+
+
+/* right-hand slide-out menu */
+.drawer-scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:400;opacity:0;transition:opacity .25s}
+.drawer-scrim.show{display:block}
+.drawer-scrim.vis{opacity:1}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:72%;max-width:320px;background:var(--md-sc);color:var(--md-on-surface);z-index:401;transform:translateX(100%);transition:transform .25s ease;padding:calc(env(safe-area-inset-top,0px) + 1.2rem) 1rem 1rem;box-shadow:var(--md-shadow);touch-action:pan-y}
+.drawer.open{transform:translateX(0)}
+.drawer.dragging{transition:none}
+.drawer h3{font-size:1.3rem;font-weight:400;margin:.2rem .4rem 1rem}
+.drawer-item{display:flex;align-items:center;gap:.8rem;width:100%;padding:.9rem .8rem;border:none;border-radius:1rem;background:transparent;color:var(--md-on-surface);font-size:1rem;text-align:left;cursor:pointer}
+.drawer-item:active{background:var(--md-sc-high)}
+#s-settings .sw{border-bottom:1px solid var(--md-outline-var)}
+
+/* bottom sheet / modal */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;justify-content:center;align-items:flex-end}
+.ov.active{display:flex}
+.modal{background:var(--md-sc);color:var(--md-on-surface);width:100%;max-width:480px;border-radius:1.75rem 1.75rem 0 0;padding:1.2rem 1.3rem calc(env(safe-area-inset-bottom,0px) + 1.3rem);max-height:92vh;overflow-y:auto;box-shadow:var(--md-shadow)}
+.modal::before{content:"";display:block;width:2.2rem;height:4px;border-radius:999px;background:var(--md-outline);margin:-.4rem auto 1rem;opacity:.6}
+.modal h3{margin-bottom:.8rem;font-size:1.4rem;font-weight:400}
+
+/* subtask / step bars */
+.sub{display:flex;gap:.6rem;align-items:center;padding:.55rem .4rem;border-bottom:1px solid var(--md-outline-var);cursor:pointer;border-radius:.6rem}
+.sub:last-child{border-bottom:none}
+.sub:active{background:var(--md-sc-high)}
+.chk{width:1.4rem;height:1.4rem;border-radius:.35rem;border:2px solid var(--md-outline);background:transparent;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--md-on-primary);font-size:.9rem;transition:background .15s,border-color .15s}
+.chk.on{background:var(--md-primary);border-color:var(--md-primary)}
+.chk:focus-visible{outline:2px solid var(--md-primary);outline-offset:2px}
+.sub-main{flex:1;min-width:0}
+.sub-t{font-weight:500;font-size:.92rem}
+.sub-t.done{text-decoration:line-through;color:var(--md-on-surface-var)}
+.sub-m{font-size:.72rem;color:var(--md-on-surface-var)}
+.sub-note{font-size:.82rem;margin-top:.35rem;padding:.5rem .7rem;background:var(--md-sc-high);border-radius:.7rem}
+.extra{margin-left:2rem;border-left:3px solid var(--md-warn);padding-left:.65rem;padding-top:.35rem;padding-bottom:.35rem;font-size:.74rem;color:var(--md-on-surface-var)}
+
+/* long-press context menu */
+.ctx-menu{position:fixed;background:var(--md-sc-high);border-radius:1rem;box-shadow:var(--md-shadow);z-index:400;min-width:180px;overflow:hidden}
+.ctx-menu button{display:block;width:100%;padding:.8rem 1.1rem;background:none;border:none;text-align:left;font-family:inherit;font-size:.9rem;color:var(--md-on-surface);cursor:pointer}
+.ctx-menu button:active{background:var(--md-sc-highest)}
+.ctx-menu button.danger{color:var(--md-error)}
+
+/* calendar */
+.cal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem}
+.cal-hdr button{background:transparent;border:none;color:var(--md-on-surface-var);font-size:1.6rem;width:2.8rem;height:2.8rem;border-radius:50%;cursor:pointer;line-height:1}
+.cal-hdr button:active{background:var(--md-sc-highest)}
+.cal-title{font-weight:500;font-size:1.1rem}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:2.9rem;gap:.2rem .1rem}
+.cal-dow{text-align:center;font-size:.72rem;color:var(--md-on-surface-var);font-weight:500}
+.cal-day{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;font-size:.92rem;position:relative;width:2.7rem;height:2.7rem;margin:0 auto}
+.cal-day:active{background:var(--md-sc-highest)}
+.cal-day.today{background:var(--md-primary);color:var(--md-on-primary);font-weight:700}
+.cal-day.sel{box-shadow:inset 0 0 0 2px var(--md-primary)}
+.dots{display:flex;gap:2px;position:absolute;bottom:3px}
+.dot{width:4px;height:4px;border-radius:50%;background:var(--md-primary)}
+.cal-day.today .dot{background:var(--md-on-primary)}
+.dot.s{background:var(--md-error)}.dot.c{background:var(--md-success)}
+
+/* journal */
+.j-search-row{display:flex;gap:.5rem;align-items:center;margin-bottom:.75rem}
+.j-search-row .inp{margin:0;flex:1}
+.filter-btn{position:relative;width:2.9rem;height:2.9rem;border-radius:.8rem;background:var(--md-sc-low);border:1px solid var(--md-outline-var);color:var(--md-on-surface-var);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.filter-btn.active-filter{border-color:var(--md-primary);color:var(--md-primary)}
+.filter-badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--md-primary);color:var(--md-on-primary);font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+.chips{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.75rem}
+.chip{padding:.45rem .9rem;border-radius:.6rem;font-size:.8rem;font-weight:500;background:transparent;color:var(--md-on-surface-var);cursor:pointer;border:1px solid var(--md-outline);font-family:inherit;transition:background .15s}
+.chip.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent}
+
+/* statistics */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.8rem}
+.stat{background:var(--md-sc-low);border-radius:1.1rem;padding:1rem;text-align:left;cursor:pointer}
+.stat b{display:block;font-size:2rem;font-weight:400;line-height:1.1;color:var(--md-primary)}
+.stat span{font-size:.78rem;color:var(--md-on-surface-var)}
+.chart{display:flex;align-items:flex-end;gap:.35rem;height:120px;margin:.6rem 0}
+.chart>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.64rem;color:var(--md-on-surface-var)}
+.chart i{display:block;width:100%;border-radius:8px 8px 3px 3px;min-height:2px}
+.act-ring-wrap{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem}
+.act-legend{flex:1;display:flex;flex-direction:column;gap:.3rem}
+.act-legend-row{display:flex;align-items:center;gap:.45rem;font-size:.78rem}
+.act-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.sec{font-size:.78rem;font-weight:500;color:var(--md-primary);letter-spacing:.04em;margin:1.1rem 0 .5rem}
+
+/* activities */
+.act-list-item{display:flex;align-items:center;gap:.7rem;padding:.75rem 0;border-bottom:1px solid var(--md-outline-var);cursor:pointer}
+.act-list-item:last-child{border-bottom:none}
+.act-swatch{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.act-name{flex:1;font-size:.98rem;font-weight:500}
+
+/* snackbar */
+.toast{position:fixed;bottom:7.4rem;left:50%;transform:translateX(-50%);background:var(--md-on-surface);color:var(--md-surface);padding:.8rem 1.2rem;border-radius:.7rem;font-weight:500;font-size:.88rem;z-index:500;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:var(--md-shadow);max-width:80%}
+.toast.show{opacity:1}
+
+.alarm-box{text-align:center}
+.alarm-box h2{margin:.3rem 0;font-weight:400}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:.65rem 0;font-size:.95rem;cursor:pointer;user-select:none}
+.sw input[type=checkbox]{accent-color:var(--md-primary)}
+input[type=range]{accent-color:var(--md-primary)}
+.nudge{margin-top:.65rem;padding:.7rem .8rem;border-radius:.9rem;background:color-mix(in srgb,var(--md-warn) 18%,transparent)}
+.nudge .t{font-size:.82rem;font-weight:500;margin-bottom:.45rem}
+.set-group{background:var(--md-sc-low);border-radius:1.1rem;padding:.4rem 1rem;margin-bottom:.8rem}
+.set-group .inp{margin:.2rem 0 .7rem}
+
+.clash-box{background:color-mix(in srgb,var(--md-error) 18%,transparent);border-radius:.9rem;padding:.8rem 1rem;margin-bottom:.8rem;font-size:.85rem;color:var(--md-error)}
+
+/* skeleton */
+.skel{background:linear-gradient(90deg,var(--md-sc-high) 25%,var(--md-sc-highest) 50%,var(--md-sc-high) 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:1rem}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+#skeleton{position:absolute;inset:0;background:var(--md-surface);z-index:400;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px;transition:opacity .3s}
+
+/* ===== Schedule page (Google Calendar style) ===== */
+.sch-top{display:flex;align-items:center;gap:.4rem;margin-bottom:.6rem}
+.sch-top .sch-title{flex:1;font-size:1.15rem;font-weight:500;text-align:center}
+.sch-nav{width:2.6rem;height:2.6rem;border-radius:50%;border:none;background:transparent;color:var(--md-on-surface-var);font-size:1.5rem;cursor:pointer}
+.sch-today{padding:.4rem .8rem;border-radius:.6rem;border:1px solid var(--md-outline);background:transparent;color:var(--md-on-surface);font-size:.8rem;cursor:pointer;font-family:inherit}
+.sch-seg{display:flex;border:1px solid var(--md-outline);border-radius:1.2rem;overflow:hidden;margin-bottom:.8rem}
+.sch-seg button{flex:1;padding:.5rem 0;border:none;background:transparent;color:var(--md-on-surface-var);font-size:.9rem;font-family:inherit;cursor:pointer}
+.sch-seg button.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-weight:500}
+.sch-mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.sch-mdow{text-align:center;font-size:.72rem;color:var(--muted);padding:.2rem 0}
+.sch-mcell{min-height:4.4rem;border-top:1px solid var(--border);padding:2px;overflow:hidden;cursor:pointer}
+.sch-mcell .n{display:flex;justify-content:center;font-size:.78rem;margin-bottom:2px}
+.sch-mcell .n span{width:1.5rem;height:1.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.sch-mcell.today .n span{background:var(--md-primary);color:var(--md-on-primary)}
+.sch-mcell.sel .n span{outline:2px solid var(--md-primary)}
+.sch-mcell.other{opacity:.35}
+.sch-chip{font-size:.62rem;line-height:1.25;border-radius:3px;padding:0 3px;margin-bottom:1px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-more{font-size:.62rem;color:var(--muted);text-align:center}
+.sch-tl{position:relative;display:flex;border-top:1px solid var(--border)}
+.sch-hours{width:2.6rem;flex-shrink:0}
+.sch-hour{height:3.2rem;font-size:.66rem;color:var(--muted);text-align:right;padding-right:.4rem;transform:translateY(-.5rem)}
+.sch-cols{flex:1;display:flex;position:relative}
+.sch-col{flex:1;position:relative;border-left:1px solid var(--border)}
+.sch-col .line{height:3.2rem;border-bottom:1px solid var(--border);opacity:.6}
+.sch-block{position:absolute;left:1px;right:1px;border-radius:5px;padding:2px 4px;color:#fff;font-size:.7rem;line-height:1.2;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.sch-block.sub{opacity:.85;border-left:3px solid rgba(255,255,255,.8)}
+.sch-block.done{opacity:.45;text-decoration:line-through}
+.sch-block small{display:block;opacity:.9;font-size:.6rem}
+.sch-wk-head{display:flex;margin-left:2.6rem}
+.sch-wk-head div{flex:1;text-align:center;font-size:.72rem;color:var(--muted);padding:.2rem 0;cursor:pointer}
+.sch-wk-head div b{display:flex;margin:0 auto;width:1.8rem;height:1.8rem;border-radius:50%;align-items:center;justify-content:center;font-size:.95rem;font-weight:400;color:var(--text)}
+.sch-wk-head .today b{background:var(--md-primary);color:var(--md-on-primary)}
+.sch-nowline{position:absolute;left:0;right:0;height:2px;background:var(--md-error);z-index:3;pointer-events:none}
+.sch-allday{margin:.4rem 0;font-size:.8rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* task page (full-screen) */
+#s-task{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6rem)}
+#task-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 1.5rem)}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- MY DAY -->
+  <div class="screen active" id="s-today">
+    <div class="hdr"><div><div class="hdr-title">My Day</div><div class="hdr-sub" id="today-date"></div></div><button class="icon-btn" onclick="openDrawer()" aria-label="Menu">&#9776;</button></div>
+    <div id="today-list"></div>
+  </div>
+  <!-- CALENDAR -->
+  <div class="screen" id="s-cal">
+    <div class="hdr"><div class="hdr-title">Calendar</div><button class="icon-btn" onclick="openDrawer()" aria-label="Menu">&#9776;</button></div>
+    <div class="cal-hdr"><button onclick="chMonth(-1)" aria-label="Previous month">&#8249;</button><div class="cal-title" id="cal-title"></div><button onclick="chMonth(1)" aria-label="Next month">&#8250;</button></div>
+    <div class="cal-grid" id="cal-dow"></div>
+    <div class="cal-grid" id="cal-grid" style="margin-top:.3rem"></div>
+    <div class="sec" id="cal-day-lbl"></div>
+    <div id="cal-day-list"></div>
+  </div>
+  <!-- SCHEDULE (Google-Calendar style) -->
+  <div class="screen" id="s-schedule">
+    <div class="hdr"><div class="hdr-title">Schedule</div><button class="icon-btn" onclick="openDrawer()" aria-label="Menu">&#9776;</button></div>
+    <div class="sch-top">
+      <button class="sch-nav" onclick="schStep(-1)" aria-label="Previous">&#8249;</button>
+      <div class="sch-title" id="sch-title"></div>
+      <button class="sch-nav" onclick="schStep(1)" aria-label="Next">&#8250;</button>
+      <button class="sch-today" onclick="schToday()">Today</button>
+    </div>
+    <div class="sch-seg" id="sch-seg">
+      <button data-v="day" onclick="schView('day')">Day</button>
+      <button data-v="week" onclick="schView('week')">Week</button>
+      <button data-v="month" onclick="schView('month')">Month</button>
+    </div>
+    <div id="sch-body"></div>
+  </div>
+  <!-- JOURNAL -->
+  <div class="screen" id="s-journal">
+    <div class="hdr"><div class="hdr-title">Journal</div><button class="icon-btn" onclick="openDrawer()" aria-label="Menu">&#9776;</button></div>
+    <div class="j-search-row">
+      <input class="inp" id="j-search" placeholder="Search notes..." oninput="J.q=this.value;renderJournal()" aria-label="Search notes"/>
+      <button class="filter-btn" id="j-filter-btn" onclick="openJournalFilter()" aria-label="Filter">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <span class="filter-badge" id="j-filter-badge" style="display:none"></span>
+      </button>
+    </div>
+    <div id="j-list"></div>
+  </div>
+  <!-- STATISTICS -->
+  <div class="screen" id="s-stats">
+    <div class="hdr"><div class="hdr-title">Statistics</div><button class="icon-btn" onclick="openDrawer()" aria-label="Menu">&#9776;</button></div>
+    <div class="chips" id="st-range"></div>
+    <div id="st-body"></div>
+  </div>
+  <!-- ACTIVITIES -->
+  <div class="screen" id="s-activities">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <button class="icon-btn" onclick="switchTab(ST.prev||'today')" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="hdr-title">Activities</div>
+      </div>
+      <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">&#9776;</button>
+    </div>
+    <div id="act-list-wrap"></div>
+  </div>
+  <!-- TASK DETAIL PAGE -->
+  <div class="screen" id="s-task">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;gap:.5rem;min-width:0;flex:1">
+        <button class="icon-btn" onclick="closeTaskPage()" aria-label="Back to My Day">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div style="min-width:0;flex:1">
+          <div class="hdr-title" id="task-page-title" style="font-size:1.4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+          <div class="hdr-sub" id="task-page-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+        </div>
+      </div>
+    </div>
+    <div id="task-page-body"></div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="screen" id="s-settings">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;gap:.5rem;min-width:0;flex:1">
+        <button class="icon-btn" onclick="closeSettingsPage()" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="hdr-title" style="font-size:1.4rem">Settings</div>
+      </div>
+    </div>
+    <div id="settings-body"></div>
+  </div>
+
+  <div class="drawer-scrim" id="drawer-scrim" onclick="closeDrawer()"></div>
+  <div class="drawer" id="drawer" role="dialog" aria-label="Menu">
+    <h3>Menu</h3>
+    <button class="drawer-item" onclick="closeDrawer();switchTab('schedule')"><span>&#128197;</span><span>Schedule (day / week / month)</span></button>
+    <button class="drawer-item" onclick="closeDrawer();openSettings()"><span>&#9881;</span><span>Settings</span></button>
+  </div>
+
+  <div class="scrim" id="scrim" onclick="closeDial()"></div>
+  <div class="dial" id="dial">
+    <button onclick="closeDial();openTaskForm()">Add task</button>
+    <button onclick="closeDial();openUnplanned()">Account for unplanned time</button>
+  </div>
+  <button class="fab" id="fab" onclick="toggleDial()" aria-label="Add">+</button>
+  <button class="fab" id="task-fab" style="display:none" onclick="openSubForm(currentTaskId)" aria-label="Add subtask">+</button>
+  <div id="ctx-menu" class="ctx-menu" style="display:none" role="menu"></div>
+  <div id="skeleton"><div class="skel" style="height:1.6rem;width:45%;margin-bottom:.5rem"></div><div class="skel" style="height:.9rem;width:30%;margin-bottom:1.4rem"></div>
+   <div class="skel" style="height:5.5rem;margin-bottom:.8rem"></div><div class="skel" style="height:5.5rem;margin-bottom:.8rem"></div><div class="skel" style="height:5.5rem"></div></div>
+  <div class="tab-bar" id="tab-bar" role="tablist" aria-label="Main navigation">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="today" onclick="switchTab('today')">
+      <div class="pillbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><span>My Day</span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="cal" onclick="switchTab('cal')">
+      <div class="pillbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div><span>Calendar</span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="journal" onclick="switchTab('journal')">
+      <div class="pillbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><line x1="8" y1="9" x2="15" y2="9"/><line x1="8" y1="13" x2="15" y2="13"/></svg></div><span>Journal</span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="stats" onclick="switchTab('stats')">
+      <div class="pillbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="14"/></svg></div><span>Statistics</span></button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script>
+/* ===== helpers ===== */
+const $=id=>document.getElementById(id);
+const MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const fromMin=n=>{n=((n%1440)+1440)%1440;return`${pad(Math.floor(n/60))}:${pad(n%60)}`};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ===== storage ===== */
+const KEY='planner_v1',SKEY='planner_settings_v1',AKEY='planner_activities_v1';
+let TASKS=[];
+let SET={dark:true,sound:'beep',volume:.8,pushTimes:[5,10,15,30],alarmsOn:true,morningOn:true,morningAt:'07:00',eveningOn:true,eveningAt:'21:00',widgetOn:true};
+
+const DEFAULT_ACTS=[
+  {id:'act-work',name:'Work',color:'#26C6DA',emoji:'💼'},
+  {id:'act-sleep',name:'Sleep',color:'#66BB6A',emoji:'🌙'},
+  {id:'act-read',name:'Reading',color:'#FFA726',emoji:'📚'},
+  {id:'act-eat',name:'Eating',color:'#AB47BC',emoji:'🍽️'},
+  {id:'act-exercise',name:'Exercise',color:'#EC407A',emoji:'🏃'},
+  {id:'act-spiritual',name:'Spiritual',color:'#42A5F5',emoji:'🙏'},
+  {id:'act-social',name:'Social',color:'#8D6E63',emoji:'🤝'},
+  {id:'act-travel',name:'Travel',color:'#26A69A',emoji:'🚗'},
+  {id:'act-study',name:'Study',color:'#FF7043',emoji:'🎓'},
+  {id:'act-leisure',name:'Leisure',color:'#5C6BC0',emoji:'🎮'},
+];
+let ACTS=[];
+
+function load(){
+  try{TASKS=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){TASKS=[]}
+  try{SET=Object.assign(SET,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+  try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');ACTS=a||JSON.parse(JSON.stringify(DEFAULT_ACTS))}catch(e){ACTS=JSON.parse(JSON.stringify(DEFAULT_ACTS))}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(TASKS))}catch(e){} try{syncAndroidAlarms()}catch(e){}}
+function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){} try{syncAndroidAlarms()}catch(e){}}
+function saveActs(){try{localStorage.setItem(AKEY,JSON.stringify(ACTS))}catch(e){}}
+function actById(id){return ACTS.find(a=>a.id===id)||{name:'None',color:'#90909A',emoji:'⬜'}}
+function progress(t){const n=t.subs.length,d=t.subs.filter(s=>s.done).length;return{n,d,pct:n?Math.round(d/n*100):0}}
+function isCarried(t,day){return t.status==='open'&&t.date<day}
+function tasksOn(dayIso){return TASKS.filter(t=>{
+  if(t.status==='open')return t.date<=dayIso;
+  if(t.status==='done')return t.date<=dayIso&&(t.doneOn||t.date)>=dayIso;
+  if(t.status==='stopped')return t.date<=dayIso&&(t.stoppedOn||t.date)>=dayIso;
+  return false;
+})}
+
+/* ===== state ===== */
+const ST={tab:'today',sel:iso(new Date()),view:new Date(),prev:null};
+let currentTaskId=null;
+
+/* ===== navigation ===== */
+function switchTab(t){
+  if($('s-settings').classList.contains('active')){$('s-settings').classList.remove('active','in-l','in-r');$('tab-bar').style.display='';}
+  if($('s-task').classList.contains('active')){
+    $('s-task').classList.remove('active','in-l','in-r');
+    $('task-fab').style.display='none';
+    $('tab-bar').style.display='';
+    currentTaskId=null;
+  }
+  if(ST.tab!==t)ST.prev=ST.tab;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','in-l','in-r'));
+  const tabs=['today','cal','schedule','journal','stats','activities'];
+  const dir=(tabs.indexOf(t)>=tabs.indexOf(ST.tab||t))?'in-l':'in-r';
+  ST.tab=t;
+  const sc=$('s-'+t);sc.classList.add('active');setTimeout(()=>sc.classList.add(dir),10);
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    const sel=b.dataset.tab===t;
+    b.classList.toggle('active',sel);
+    b.setAttribute('aria-selected',sel?'true':'false');
+  });
+  $('fab').style.display=(t==='today'||t==='cal'||t==='schedule')?'flex':'none';
+  closeDial();render();
+}
+function render(){
+  if($('s-task').classList.contains('active')&&currentTaskId){renderTaskPage();return}
+  if(ST.tab==='today')renderToday();
+  else if(ST.tab==='cal')renderCal();
+  else if(ST.tab==='schedule')renderSchedule();
+  else if(ST.tab==='journal')renderJournal();
+  else if(ST.tab==='stats')renderStats();
+  else if(ST.tab==='activities')renderActivities();
+}
+
+
+/* ===== alarm choice + minutes helpers ===== */
+function alarmPickerHTML(prefix,al){
+  al=al||{on:true,beep:false,mode:'start',mins:5};
+  const any=!!(al.on||al.beep);
+  return `<div class="sw"><span>&#128276; Alarm (rings like a clock)</span><input type="checkbox" id="${prefix}-alarm" ${al.on?'checked':''} style="width:1.4rem;height:1.4rem" onchange="alarmBoxChange('${prefix}')"/></div>
+  <div class="sw"><span>&#128266; Beep (short sound)</span><input type="checkbox" id="${prefix}-beep" ${al.beep?'checked':''} style="width:1.4rem;height:1.4rem" onchange="alarmBoxChange('${prefix}')"/></div>
+  <div id="${prefix}-alopts" style="display:${any?'block':'none'}">
+    <div class="row">
+      <div style="flex:1"><label class="lbl">When</label>
+        <select class="inp" id="${prefix}-almode" onchange="$('${prefix}-almins-wrap').style.display=this.value==='start'?'none':'block'">
+          <option value="start" ${al.mode==='start'?'selected':''}>At start time</option>
+          <option value="before" ${al.mode==='before'?'selected':''}>Before start</option>
+          <option value="after" ${al.mode==='after'?'selected':''}>After start</option>
+        </select></div>
+      <div style="flex:1;display:${al.mode==='start'?'none':'block'}" id="${prefix}-almins-wrap"><label class="lbl">Minutes</label>
+        <input class="inp" id="${prefix}-almins" type="number" min="1" inputmode="numeric" value="${al.mins||5}"/></div>
+    </div></div>`;
+}
+function alarmBoxChange(prefix){
+  const any=$(prefix+'-alarm').checked||$(prefix+'-beep').checked;
+  $(prefix+'-alopts').style.display=any?'block':'none';
+}
+function readAlarm(prefix){
+  const on=$(prefix+'-alarm').checked;
+  const beepOn=$(prefix+'-beep').checked;
+  const mode=$(prefix+'-almode').value;
+  const mins=Math.max(1,parseInt($(prefix+'-almins').value)||5);
+  return {on,beep:beepOn,mode,mins};
+}
+// old data used a plain true/false; treat it as "alarm at start". beep defaults to off for old data.
+function alarmOf(x){
+  if(x.al&&typeof x.al==='object') return Object.assign({beep:false},x.al);
+  return {on:!!x.alarm,beep:false,mode:'start',mins:5};
+}
+function alarmAny(x){const a=alarmOf(x);return !!(a.on||a.beep)}
+function alarmMinute(x){ // minute of the day when the alarm should ring, or null
+  const a=alarmOf(x); if(!(a.on||a.beep)||!x.start) return null;
+  const off=a.mode==='before'?-a.mins:a.mode==='after'?a.mins:0;
+  return toMin(x.start)+off;
+}
+// "or type minutes" box that sets the end time from the start time
+function durationBoxHTML(startId,endId){
+  return `<div class="row" style="align-items:flex-end"><div style="flex:1"><label class="lbl">Or type minutes</label>
+    <input class="inp" id="${endId}-dur" type="number" min="1" inputmode="numeric" placeholder="e.g. 12"/></div>
+    <button class="btn btn-g btn-s" type="button" onclick="applyDuration('${startId}','${endId}')">Set</button></div>`;
+}
+function applyDuration(startId,endId){
+  const m=parseInt($(endId+'-dur').value);
+  if(!m||m<1){toast('Type the number of minutes');return}
+  const st=$(startId).value||fromMin(nowMin());
+  $(startId).value=st;
+  $(endId).value=fromMin(toMin(st)+m);
+  $(endId).dispatchEvent(new Event('change'));
+  toast('Ends in '+m+' min');
+}
+
+/* ===== modal with focus trap + Escape ===== */
+let _lastFocus=null;
+function openModal(h){
+  _lastFocus=document.activeElement;
+  $('modal').innerHTML=h;
+  $('ov').classList.add('active');
+  setTimeout(()=>{const f=$('modal').querySelector('input,select,textarea,button');if(f)f.focus()},60);
+}
+function closeModal(){
+  $('ov').classList.remove('active');$('modal').innerHTML='';
+  if(_lastFocus&&document.body.contains(_lastFocus)&&_lastFocus.offsetParent!==null){try{_lastFocus.focus()}catch(e){}}
+  _lastFocus=null;
+}
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeModal()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('ov').classList.contains('active')){closeModal();return}
+    if($('s-task').classList.contains('active')){closeTaskPage();return}
+  }
+  if(e.key==='Tab'&&$('ov').classList.contains('active')){
+    const f=$('modal').querySelectorAll('input,select,textarea,button,[tabindex]:not([tabindex="-1"])');
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+});
+
+/* ===== long-press with click guard ===== */
+let _lpFired=0;
+function longPress(el,fn){
+  let t=null;
+  el.addEventListener('pointerdown',e=>{
+    t=setTimeout(()=>{_lpFired=Date.now();fn(e)},600);
+  },{passive:false});
+  el.addEventListener('pointerup',()=>clearTimeout(t));
+  el.addEventListener('pointercancel',()=>clearTimeout(t));
+  el.addEventListener('pointermove',()=>clearTimeout(t));
+  el.addEventListener('contextmenu',e=>{e.preventDefault();_lpFired=Date.now();fn(e)},{passive:false});
+}
+function clickGuard(){return Date.now()-_lpFired>500}
+
+function showCtx(items,evt){
+  const m=$('ctx-menu');
+  m.innerHTML=items.map(it=>it.sep?'<hr style="border:none;border-top:1px solid var(--md-outline-var);margin:.2rem 0">':`<button role="menuitem" class="${it.danger?'danger':''}" onclick="${it.fn}">${it.label}</button>`).join('');
+  const x=Math.min(evt.clientX||0,window.innerWidth-200),y=Math.min(evt.clientY||0,window.innerHeight-items.length*44-20);
+  m.style.left=Math.max(8,x)+'px';m.style.top=Math.max(8,y)+'px';m.style.display='block';
+  setTimeout(()=>document.addEventListener('click',closeCtx,{once:true}),50);
+}
+function closeCtx(){$('ctx-menu').style.display='none'}
+
+/* ===== alarms ===== */
+let AC=null;
+function beep(times){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const tones={beep:[880,.18],chime:[660,.35],bell:[523,.5]};
+    const[f,len]=tones[SET.sound]||tones.beep;
+    for(let i=0;i<(times||3);i++){
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.frequency.value=f;o.type=SET.sound==='beep'?'square':'sine';
+      g.gain.value=SET.volume*.3;o.connect(g);g.connect(AC.destination);
+      const st=AC.currentTime+i*(len+.15);o.start(st);o.stop(st+len);
+    }
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,300])}catch(e){}
+}
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+document.addEventListener('click',unlockAudio,{once:true});
+
+function blocksNow(){
+  const day=iso(new Date()),m=nowMin(),out=[];
+  TASKS.forEach(t=>{
+    if(t.status!=='open'||day!==t.date)return;
+    // the main task has its own alarm (used when there are no subtasks, or when the user wants one anyway)
+    if(!t.done&&alarmMinute(t)===m)out.push({t,s:null,kind:'task',id:'t-'+t.id,label:t.title,al:alarmOf(t)});
+    if(t.seq)return; // sequence tasks are handled by seqTick, not by the clock
+    (t.subs||[]).forEach(s=>{
+      if(!s.done&&alarmMinute(s)===m)out.push({t,s,kind:'sub',id:s.id,label:s.title,al:alarmOf(s)});
+      (s.extras||[]).forEach(x=>{if(!x.done&&alarmAny(s)&&x.start&&toMin(x.start)===m)out.push({t,s,x,kind:'extra',id:x.id,label:s.title+' (extra time)',al:alarmOf(s)})});
+    });
+  });
+  return out;
+}
+let FIRED={};
+function tick(){
+  if(!SET.alarmsOn)return;
+  const key=iso(new Date())+' '+fromMin(nowMin());
+  blocksNow().forEach(b=>{const k=key+b.id;if(FIRED[k])return;FIRED[k]=1;ringAlarm(b)});
+  try{seqTick()}catch(e){}
+  if(ST.tab==='today')renderToday();
+}
+let POPQ=[],POPSHOWING=false;
+function ringAlarm(b){
+  const al=b.al||{on:true,beep:false};
+  // independent: beep box -> in-page beep; alarm box -> loud native alarm + pop-up
+  if(al.beep) beep(al.on?4:2);
+  if(al.on){
+    try{if('Notification' in window&&Notification.permission==='granted')new Notification('Time for: '+b.label,{body:b.t.title})}catch(e){}
+    POPQ.push(b);showNextPop();
+  }else{
+    toast('Beep: '+b.label);
+  }
+}
+function showNextPop(){
+  if(POPSHOWING||!POPQ.length)return;
+  const b=POPQ.shift();POPSHOWING=true;
+  const isTask=(b.kind==='task');
+  const doneBtn=isTask
+    ? `<button class="btn" onclick="completeTask('${b.t.id}');popClosed()">&#10003; Done</button>`
+    : `<button class="btn" onclick="toggleSub('${b.t.id}','${b.s.id}',true);popClosed()">&#10003; Done</button>`;
+  const pushBtns=isTask?'':SET.pushTimes.map(n=>`<button class="btn btn-g btn-s" onclick="pushBlock('${b.t.id}','${b.s.id}',${n});popClosed()">+${n} min</button>`).join('');
+  const sub=isTask?'':`<div class="hdr-sub">${esc(b.t.title)}</div>`;
+  const more=POPQ.length?`<div class="hdr-sub">${POPQ.length} more waiting</div>`:'';
+  openModal(`<div class="alarm-box"><div style="font-size:2.4rem">&#9200;</div><h2>${esc(b.label)}</h2>
+   ${sub}${more}
+   <div class="row" style="justify-content:center;margin:1rem 0">${doneBtn}<button class="btn btn-g" onclick="popClosed()">Dismiss</button></div>
+   ${isTask?'':`<div class="sec">Need more time? Push by</div><div class="row" style="justify-content:center">${pushBtns}</div>`}</div>`);
+}
+function popClosed(){
+  try{closeModal()}catch(e){}
+  POPSHOWING=false;
+  setTimeout(showNextPop,250);
+}
+setInterval(()=>{if(!document.hidden)tick()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+/* ===== Schedule page: day / week / month ===== */
+const SCH={view:'week',date:iso(new Date())};
+const SCH_HOUR=51.2; // pixel height of one hour (3.2rem at 16px)
+function schAddDays(d,n){const x=pd(d);x.setDate(x.getDate()+n);return iso(x)}
+function schWeekStart(d){const x=pd(d);x.setDate(x.getDate()-x.getDay());return iso(x)}
+function schView(v){SCH.view=v;renderSchedule()}
+function schToday(){SCH.date=iso(new Date());ST.sel=SCH.date;renderSchedule()}
+function schStep(n){
+  if(SCH.view==='day')SCH.date=schAddDays(SCH.date,n);
+  else if(SCH.view==='week')SCH.date=schAddDays(SCH.date,7*n);
+  else{const x=pd(SCH.date);x.setDate(1);x.setMonth(x.getMonth()+n);SCH.date=iso(x)}
+  renderSchedule();
+}
+// every block to draw on one day: tasks with times, plus their subtasks
+function schBlocksOn(day){
+  const out=[];
+  TASKS.forEach(t=>{
+    if(t.date!==day)return;
+    if(t.status==='stopped')return;
+    const act=actById(t.activity);
+    const subsTimed=(t.subs||[]).filter(s=>s.start&&s.end);
+    if(t.start&&t.end&&!subsTimed.length)out.push({tid:t.id,title:t.title,start:toMin(t.start),end:toMin(t.end),color:act.color,done:t.status==='done',sub:false});
+    subsTimed.forEach(s=>out.push({tid:t.id,title:s.title,parent:t.title,start:toMin(s.start),end:toMin(s.end),color:act.color,done:!!s.done,sub:true}));
+  });
+  return out.filter(b=>b.end>b.start).sort((a,b)=>a.start-b.start);
+}
+// put overlapping blocks side by side
+function schLayout(blocks){
+  const res=[];let cluster=[],clusterEnd=-1;
+  const flush=()=>{
+    if(!cluster.length)return;
+    const cols=[];
+    cluster.forEach(b=>{
+      let c=0;while(cols[c]!==undefined&&cols[c]>b.start)c++;
+      cols[c]=b.end;b._c=c;
+    });
+    const n=cols.length;cluster.forEach(b=>{b._n=n;res.push(b)});
+    cluster=[];clusterEnd=-1;
+  };
+  blocks.forEach(b=>{if(cluster.length&&b.start>=clusterEnd)flush();cluster.push(b);clusterEnd=Math.max(clusterEnd,b.end)});
+  flush();return res;
+}
+function schBlockHTML(b){
+  const top=b.start/60*SCH_HOUR,hgt=Math.max((b.end-b.start)/60*SCH_HOUR,16);
+  const w=100/b._n,l=b._c*w;
+  return `<div class="sch-block ${b.sub?'sub':''} ${b.done?'done':''}" style="top:${top}px;height:${hgt}px;left:calc(${l}% + 1px);width:calc(${w}% - 2px);background:${b.color}" onclick="openTaskPage('${b.tid}')">${esc(b.title)}<small>${fromMin(b.start)}–${fromMin(b.end)}</small></div>`;
+}
+function schTimelineHTML(days){
+  const hours=Array.from({length:24},(_,i)=>`<div class="sch-hour">${i===0?'':pad(i)+':00'}</div>`).join('');
+  const today=iso(new Date());
+  const cols=days.map(d=>{
+    const lines=Array.from({length:24},()=>'<div class="line"></div>').join('');
+    const blocks=schLayout(schBlocksOn(d)).map(schBlockHTML).join('');
+    const now=d===today?`<div class="sch-nowline" style="top:${nowMin()/60*SCH_HOUR}px"></div>`:'';
+    return `<div class="sch-col">${lines}${blocks}${now}</div>`;
+  }).join('');
+  return `<div class="sch-tl"><div class="sch-hours">${hours}</div><div class="sch-cols">${cols}</div></div>`;
+}
+function schMonthHTML(){
+  const x=pd(SCH.date);const y=x.getFullYear(),m=x.getMonth();
+  const startOffset=new Date(y,m,1).getDay();
+  const today=iso(new Date());
+  let h=`<div class="sch-mgrid">${DW.map(d=>`<div class="sch-mdow">${d}</div>`).join('')}`;
+  for(let i=0;i<42;i++){
+    const d=new Date(y,m,1-startOffset+i);const di=iso(d);
+    if(i>=35&&d.getMonth()!==m)break;
+    const names=[];const seen={};
+    schBlocksOn(di).forEach(b=>{if(seen[b.tid])return;seen[b.tid]=1;names.push(b)});
+    const show=names.slice(0,3).map(b=>`<div class="sch-chip" style="background:${b.color};${b.done?'opacity:.5;':''}">${esc(b.sub?b.parent:b.title)}</div>`).join('');
+    const more=names.length>3?`<div class="sch-more">+${names.length-3} more</div>`:'';
+    h+=`<div class="sch-mcell ${di===today?'today':''} ${di===SCH.date?'sel':''} ${d.getMonth()!==m?'other':''}" onclick="SCH.date='${di}';ST.sel='${di}';schView('day')"><div class="n"><span>${d.getDate()}</span></div>${show}${more}</div>`;
+  }
+  return h+'</div>';
+}
+function renderSchedule(){
+  const seg=$('sch-seg');if(!seg)return;
+  seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===SCH.view));
+  const d=pd(SCH.date);let title='',body='';
+  if(SCH.view==='month'){
+    title=`${MO[d.getMonth()]} ${d.getFullYear()}`;body=schMonthHTML();
+  }else if(SCH.view==='week'){
+    const ws=schWeekStart(SCH.date);const days=Array.from({length:7},(_,i)=>schAddDays(ws,i));
+    const a=pd(days[0]),b=pd(days[6]);
+    title=a.getMonth()===b.getMonth()?`${MO[a.getMonth()]} ${a.getFullYear()}`:`${MO[a.getMonth()].slice(0,3)} – ${MO[b.getMonth()].slice(0,3)} ${b.getFullYear()}`;
+    const today=iso(new Date());
+    const head=`<div class="sch-wk-head">${days.map(x=>`<div class="${x===today?'today':''}" onclick="SCH.date='${x}';ST.sel='${x}';schView('day')">${DW[pd(x).getDay()].slice(0,3)}<b>${pd(x).getDate()}</b></div>`).join('')}</div>`;
+    body=head+schTimelineHTML(days);
+  }else{
+    title=`${DW[d.getDay()]}, ${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`;
+    const any=schBlocksOn(SCH.date).length;
+    body=schTimelineHTML([SCH.date])+(any?'':'<div class="hdr-sub" style="margin-top:.8rem">Nothing scheduled with a time on this day. Tap + to add a task.</div>');
+  }
+  $('sch-title').textContent=title;
+  $('sch-body').innerHTML=body;
+  if(SCH.view!=='month'){
+    const sc=$('s-schedule');const target=(SCH.date===iso(new Date())?Math.max(nowMin()/60-1,0):7)*SCH_HOUR;
+    const tl=sc.querySelector('.sch-tl');if(tl)sc.scrollTop=tl.offsetTop-80+target;
+  }
+}
+
+/* ===== sequence mode: subtasks start when the previous one is marked done ===== */
+function subDur(s){ // planned length in minutes
+  if(s.start&&s.end){const d=toMin(s.end)-toMin(s.start);if(d>0)return d}
+  return 5;
+}
+function seqActive(t){ // the first subtask not yet done, or null
+  return (t.subs||[]).find(x=>!x.done)||null;
+}
+function seqStart(t,s){ // begin a subtask "now"
+  s.runStartAt=Date.now();s.seqBeeps=0;s.lastBeepAt=0;
+}
+function seqBegin(t){ // called when the task is opened for the first time in sequence mode
+  const s=seqActive(t);
+  if(s&&!s.runStartAt)seqStart(t,s);
+}
+function seqTick(){
+  const now=Date.now();let changed=false;
+  TASKS.forEach(t=>{
+    if(!t.seq||t.status!=='open')return;
+    if(t.date!==iso(new Date()))return;
+    const s=seqActive(t);if(!s)return;
+    if(!s.runStartAt){
+      // first subtask starts at the task's start time
+      if(t.start&&nowMin()>=toMin(t.start)){seqStart(t,s);changed=true}
+      else return;
+    }
+    const dueAt=s.runStartAt+subDur(s)*60000;
+    if(now<dueAt)return;
+    const al=alarmOf(s);
+    const rep=t.seqRepeat||{on:false,every:2};
+    const first=!s.lastBeepAt;
+    const gap=(rep.every||2)*60000;
+    if(first||(rep.on&&now-s.lastBeepAt>=gap)){
+      s.lastBeepAt=now;s.seqBeeps=(s.seqBeeps||0)+1;changed=true;
+      ringAlarm({t,s,kind:'sub',id:s.id+'-seq'+s.seqBeeps,label:s.title+' — time is up',al:{on:al.on,beep:al.beep||(!al.on&&!al.beep?false:al.beep)}});
+    }
+  });
+  if(changed){try{localStorage.setItem(KEY,JSON.stringify(TASKS))}catch(e){} try{syncAndroidAlarms()}catch(e){}}
+}
+
+/* ===== overlap detection ===== */
+function findClashes(ignoreId,date,start,end,ignoreSid){
+  if(!start||!end)return[];
+  const s=toMin(start),e=toMin(end);if(s>=e)return[];
+  const clashes=[];
+  TASKS.filter(t=>t.id!==ignoreId&&t.date===date&&t.status==='open').forEach(t=>{
+    if(t.start&&t.end){const ts=toMin(t.start),te=toMin(t.end);if(s<te&&e>ts)clashes.push(t.title+' ('+t.start+'–'+t.end+')')}
+    t.subs.filter(s2=>s2.id!==ignoreSid).forEach(s2=>{if(s2.start&&s2.end){const ss=toMin(s2.start),se=toMin(s2.end);if(s<se&&e>ss)clashes.push(t.title+' › '+s2.title)}});
+  });
+  return clashes;
+}
+
+/* ===== actions ===== */
+function findT(id){return TASKS.find(t=>t.id===id)}
+
+/* ===== priority ===== */
+const PRI=[['low','Low'],['medium','Medium'],['high','High']];
+function priorityFieldHTML(prefix,cur){
+  cur=cur||'medium';
+  return`<label class="lbl">Priority</label>
+   <select class="inp" id="${prefix}-pri" aria-label="Priority">${PRI.map(([k,l])=>`<option value="${k}" ${cur===k?'selected':''}>${l}</option>`).join('')}</select>`;
+}
+function priPill(t){
+  const p=t.priority||'';if(!p)return'';
+  const cls=p==='high'?'pill-stop':p==='medium'?'pill-warn':'pill-un';
+  return`<span class="pill ${cls}">${p[0].toUpperCase()+p.slice(1)}</span>`;
+}
+
+/* ===== deadlines ===== */
+// t.dl = {date:'YYYY-MM-DD', time:'HH:MM'}  (optional)
+function dlAt(t){ // deadline as epoch millis, or null
+  if(!t||!t.dl||!t.dl.date)return null;
+  const d=pd(t.dl.date);const m=t.dl.time?toMin(t.dl.time):1439; // no time given = end of that day
+  d.setHours(0,0,0,0);return d.getTime()+m*60000;
+}
+function dlText(t){ // "Due Fri 12 Dec, 17:00"
+  if(!t.dl||!t.dl.date)return'';
+  const d=pd(t.dl.date);
+  return `${DW[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()].slice(0,3)}${t.dl.time?', '+t.dl.time:''}`;
+}
+function dlLeft(ms){ // human countdown from a millisecond difference
+  const late=ms<0;let m=Math.round(Math.abs(ms)/60000);
+  const d=Math.floor(m/1440);m-=d*1440;const h=Math.floor(m/60);m-=h*60;
+  let txt=d>0?`${d}d ${h}h`:h>0?`${h}h ${m}m`:`${m}m`;
+  return late?`${txt} overdue`:`${txt} left`;
+}
+function dlBadge(t){ // small pill shown on a task card
+  if(!t.dl||!t.dl.date)return'';
+  const at=dlAt(t);
+  if(t.status==='done'){
+    if(t.dlMet===true)return`<span class="pill pill-ok">Before deadline</span>`;
+    if(t.dlMet===false)return`<span class="pill pill-warn">Done late</span>`;
+    return'';
+  }
+  if(t.status!=='open')return'';
+  const left=at-Date.now();
+  const cls=left<0?'pill-stop':left<86400000?'pill-warn':'pill-un';
+  return`<span class="pill ${cls}">${dlLeft(left)}</span>`;
+}
+function readDeadline(prefix){
+  const d=$(prefix+'-dl-date')?$(prefix+'-dl-date').value:'';
+  if(!d)return null;
+  return{date:d,time:($(prefix+'-dl-time').value||'')};
+}
+function deadlineFieldsHTML(prefix,dl){
+  return`<label class="lbl">Deadline (optional)</label>
+   <div class="hdr-sub" style="margin-bottom:.3rem">Set a date to show this task on your phone's home-screen widget.</div>
+   <div class="row"><div style="flex:2"><input class="inp" id="${prefix}-dl-date" type="date" value="${dl&&dl.date?dl.date:''}" aria-label="Deadline date"/></div>
+   <div style="flex:1"><input class="inp" id="${prefix}-dl-time" type="time" value="${dl&&dl.time?dl.time:''}" aria-label="Deadline time"/></div></div>`;
+}
+// work out whether a task finished before its deadline, at the moment it is completed
+function stampDeadline(t){
+  const at=dlAt(t);
+  if(at===null){t.dlMet=null;return}
+  t.dlMet=Date.now()<=at;
+}
+
+function checkAutoComplete(t){
+  if(t.status==='open'&&t.subs.length&&t.subs.every(x=>x.done)){
+    t.status='done';t.doneOn=iso(new Date());t.doneAt=Date.now();stampDeadline(t);toast('All subtasks done — task completed');
+  }else if(t.status==='done'&&t.subs.some(x=>!x.done)){
+    t.status='open';t.doneOn=null;t.doneAt=null;t.dlMet=null;
+  }
+}
+
+function toggleSub(tid,sid,val){
+  const t=findT(tid);if(!t)return;
+  const s=t.subs.find(x=>x.id===sid);if(!s)return;
+  s.done=val===undefined?!s.done:val;
+  if(s.done)(s.extras||[]).forEach(x=>x.done=true);
+  if(t.seq&&s.done){const nx=seqActive(t);if(nx&&!nx.runStartAt)seqStart(t,nx);toast(nx?'Next: '+nx.title:'Sequence finished')}
+  checkAutoComplete(t);
+  save();render();
+}
+
+function pushBlock(tid,sid,mins){
+  const t=findT(tid);const s=t&&t.subs.find(x=>x.id===sid);if(!s)return;
+  const last=(s.extras&&s.extras.length)?s.extras[s.extras.length-1]:s;
+  const st=last.end||fromMin(nowMin());
+  s.extras=s.extras||[];
+  s.extras.push({id:uid(),start:st,end:fromMin(toMin(st)+mins),done:false,mins});
+  s.pushed=(s.pushed||0)+1;
+  save();toast(`Pushed by ${mins} min`);render();
+}
+
+function completeTask(tid){
+  const t=findT(tid);if(!t)return;
+  t.status='done';t.doneOn=iso(new Date());t.doneAt=Date.now();t.subs.forEach(s=>s.done=true);stampDeadline(t);
+  save();toast(t.dlMet===true?'Task completed before its deadline':t.dlMet===false?'Task completed (after the deadline)':'Task completed');
+  if(currentTaskId===tid)renderTaskPage();else render();
+}
+
+function stopTask(tid){
+  const t=findT(tid);if(!t)return;
+  const quick=['No longer needed','No time','Postponed','Other priorities'].map(r=>`<button class="chip" onclick="$('stop-reason').value='${r}'">${r}</button>`).join('');
+  openModal(`<h3>Stop this task?</h3><div class="hdr-sub" style="margin-bottom:.6rem">It will stop carrying over to the next day.</div>
+   <div class="chips">${quick}</div><textarea class="inp" id="stop-reason" placeholder="Reason (optional)"></textarea>
+   <div class="row"><button class="btn btn-d" onclick="confirmStop('${tid}')">Stop task</button><button class="btn btn-g" onclick="closeModal()">Cancel</button></div>`);
+}
+function confirmStop(tid){
+  const t=findT(tid);if(!t)return;
+  t.status='stopped';t.stoppedOn=iso(new Date());t.stopReason=($('stop-reason').value||'').trim();
+  save();closeModal();toast('Task stopped');
+  if(currentTaskId===tid)renderTaskPage();else render();
+}
+function deleteTask(tid){
+  if(!confirm('Delete this task completely?'))return;
+  TASKS=TASKS.filter(t=>t.id!==tid);save();
+  if(currentTaskId===tid)closeTaskPage();else render();
+}
+
+/* ===== context menu for task card (long-press on My Day) ===== */
+function openTaskCtx(tid,evt){
+  const t=findT(tid);if(!t)return;
+  const items=[];
+  if(t.status==='open'&&t.subs.length>0)items.push({label:'Mark completed',fn:`closeCtx();completeTask('${tid}')`});
+  if(t.status==='open')items.push({label:'Stop task',fn:`closeCtx();stopTask('${tid}')`});
+  items.push({label:'Edit task',fn:`closeCtx();editTask('${tid}')`});
+  items.push({sep:true});
+  items.push({label:'Delete task',danger:true,fn:`closeCtx();deleteTask('${tid}')`});
+  showCtx(items,evt);
+}
+
+/* ===== TASK DETAIL PAGE (full screen) ===== */
+function openTaskPage(tid){
+  const t=findT(tid);if(!t)return;
+  currentTaskId=tid;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','in-l','in-r'));
+  const sc=$('s-task');sc.classList.add('active');setTimeout(()=>sc.classList.add('in-l'),10);
+  $('tab-bar').style.display='none';
+  $('fab').style.display='none';
+  $('task-fab').style.display='flex';
+  closeDial();
+  renderTaskPage();
+}
+function closeTaskPage(){
+  $('s-task').classList.remove('active','in-l','in-r');
+  $('task-fab').style.display='none';
+  $('tab-bar').style.display='';
+  currentTaskId=null;
+  switchTab(ST.tab||'today');
+}
+
+function subRowHTML(t,s){
+  const ex=(s.extras||[]).map(x=>`<div class="extra">Extra time ${x.start}–${x.end} (+${x.mins} min)</div>`).join('');
+  return `<div class="sub" id="subr-${s.id}" data-sid="${s.id}">
+    <div class="chk ${s.done?'on':''}" role="checkbox" aria-checked="${s.done?'true':'false'}" tabindex="0" aria-label="Mark ${esc(s.title)} complete" onclick="event.stopPropagation();toggleSub('${t.id}','${s.id}')">${s.done?'&#10003;':''}</div>
+    <div class="sub-main">
+      <div class="sub-t ${s.done?'done':''}">${esc(s.title)}${(t.seq&&!s.done&&s.runStartAt)?' <span class="pill pill-ok">running</span>':''}${(t.seq&&!s.done&&!s.runStartAt)?' <span class="pill pill-warn">waiting</span>':''}</div>
+      <div class="sub-m">${s.start||''}${s.end?' – '+s.end:''} ${(()=>{const a=alarmOf(s);return (a.on?'🔔':'')+(a.beep?'🔊':'')+(!a.on&&!a.beep?'🔕':'')})()} ${s.pushed?`<span class="pill pill-warn">pushed ${s.pushed}×</span>`:''}</div>
+      ${s.note?`<div class="sub-note">${esc(s.note)}</div>`:''}
+    </div>
+  </div>${ex}`;
+}
+
+function renderTaskPage(){
+  const t=findT(currentTaskId);if(!t){closeTaskPage();return}
+  const p=progress(t);
+  const act=actById(t.activity);
+  $('task-page-title').textContent=t.title;
+  $('task-page-sub').innerHTML=`${act.emoji} ${esc(act.name)} · ${t.date}${t.start?' · '+t.start:''}${t.end?' – '+t.end:''}`;
+
+  const badge = t.unplanned ? '<span class="pill pill-un">Unplanned</span>'
+    : t.status==='done' ? '<span class="pill pill-ok">Completed</span>'
+    : t.status==='stopped' ? '<span class="pill pill-stop">Stopped</span>'
+    : (isCarried(t,iso(new Date())) ? '<span class="pill pill-warn">Carried over</span>' : '');
+
+  const subsSorted=t.subs.slice().sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+
+  const body = `
+    ${badge?`<div style="margin-bottom:.7rem">${badge}</div>`:''}
+    ${t.note?`<div class="sub-note" style="margin-bottom:.8rem">${esc(t.note)}</div>`:''}
+    ${t.status==='stopped'&&t.stopReason?`<div class="sub-note" style="margin-bottom:.8rem">Stopped: ${esc(t.stopReason)}</div>`:''}
+    ${t.subs.length?`
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.n}" aria-valuenow="${p.d}" aria-label="Subtasks done"><div style="width:${p.pct}%;background:${act.color}"></div></div>
+      <div class="hdr-sub" style="margin:.4rem 0 .8rem">${p.d} of ${p.n} subtasks done</div>
+      <div id="task-subs">${subsSorted.map(s=>subRowHTML(t,s)).join('')}</div>
+    `:`
+      <div class="empty">No subtasks yet.<br>Tap + to add the first subtask.<br><span style="font-size:.78rem;opacity:.7">Or just mark the task done when it is finished.</span></div>
+    `}
+  `;
+  $('task-page-body').innerHTML=body;
+
+  /* attach tap-to-edit + long-press-delete to each sub row */
+  t.subs.forEach(s=>{
+    const el=$('subr-'+s.id);if(!el)return;
+    el.addEventListener('click',e=>{
+      if(e.target.closest('.chk'))return;
+      if(!clickGuard())return;
+      openSubForm(t.id,s.id);
+    });
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&!e.target.closest('.chk')){e.preventDefault();openSubForm(t.id,s.id)}
+    });
+    longPress(el,evt=>{
+      showCtx([
+        {label:'Edit subtask',fn:`closeCtx();openSubForm('${t.id}','${s.id}')`},
+        {label:'Push subtask',fn:`closeCtx();openPush('${t.id}','${s.id}')`},
+        {sep:true},
+        {label:'Delete subtask',danger:true,fn:`closeCtx();delSub('${t.id}','${s.id}')`}
+      ],evt);
+    });
+  });
+  /* keyboard support for checkboxes */
+  t.subs.forEach(s=>{
+    const chk=$('subr-'+s.id)?.querySelector('.chk');
+    if(!chk)return;
+    chk.addEventListener('keydown',e=>{
+      if(e.key===' '||e.key==='Enter'){e.preventDefault();chk.click()}
+    });
+  });
+}
+
+/* ===== add / edit task ===== */
+let _actPick={current:null,field:null};
+function actPickerHTML(curId,fieldId){
+  _actPick={current:curId||ACTS[0].id,field:fieldId};
+  const sel=_actPick.current;
+  const actDot=sel?`background:${actById(sel).color}`:'background:var(--md-outline)';
+  return`<label class="lbl">Activity <span style="color:var(--md-error)">*</span></label>
+   <div style="display:flex;gap:.5rem;align-items:center;margin-bottom:.7rem">
+    <div id="ap-dot" style="width:14px;height:14px;border-radius:50%;flex-shrink:0;${actDot}"></div>
+    <select class="inp" id="ap-select" style="margin:0;flex:1" onchange="pickAct(this.value)" aria-label="Activity">
+     ${ACTS.map(a=>`<option value="${a.id}" ${sel===a.id?'selected':''}>${a.emoji} ${esc(a.name)}</option>`).join('')}
+     <option value="__new__">+ New activity…</option>
+    </select>
+   </div>`;
+}
+function pickAct(id){
+  if(id==='__new__'){
+    const sel=$('ap-select');if(sel)sel.value=_actPick.current||ACTS[0].id;
+    openNewActivity(true);return;
+  }
+  _actPick.current=id;
+  const dot=$('ap-dot');if(dot)dot.style.background=actById(id).color;
+}
+
+function openTaskForm(prefDate){
+  const d=prefDate||(ST.tab==='cal'?ST.sel:ST.tab==='schedule'?SCH.date:iso(new Date()));
+  openModal(`<h3>New task</h3>
+   ${actPickerHTML(null,'f-act')}
+   <label class="lbl">Title</label><input class="inp" id="f-title" placeholder="e.g. Cooking"/>
+   <label class="lbl">Date</label><input class="inp" id="f-date" type="date" value="${d}"/>
+   <div class="row"><div style="flex:1"><label class="lbl">Start</label><input class="inp" id="f-start" type="time" value="${fromMin(nowMin())}"/></div>
+   <div style="flex:1"><label class="lbl">End</label><input class="inp" id="f-end" type="time" value="${fromMin(nowMin()+30)}"/></div></div>
+   ${durationBoxHTML('f-start','f-end')}
+   <div id="f-clash"></div>
+   ${priorityFieldHTML('f','medium')}
+   ${deadlineFieldsHTML('f',null)}
+   ${alarmPickerHTML('f',{on:true,beep:false,mode:'start',mins:5})}
+   <div class="sw"><span>Run subtasks in sequence</span><input type="checkbox" id="f-seq" style="width:1.4rem;height:1.4rem" onchange="$('f-seqopts').style.display=this.checked?'block':'none'"/></div>
+   <div class="hdr-sub" style="margin-bottom:.4rem">Each subtask starts only after you mark the one before it done.</div>
+   <div id="f-seqopts" style="display:none">
+     <div class="sw"><span>Keep beeping until marked done</span><input type="checkbox" id="f-seqrep" style="width:1.4rem;height:1.4rem" onchange="$('f-seqrep-wrap').style.display=this.checked?'block':'none'"/></div>
+     <div id="f-seqrep-wrap" style="display:none"><label class="lbl">Beep every (minutes)</label><input class="inp" id="f-seqevery" type="number" min="1" inputmode="numeric" value="2"/></div>
+   </div>
+   <label class="lbl">Note (optional)</label><textarea class="inp" id="f-note"></textarea>
+   <div class="row"><button class="btn" onclick="saveTask()">Save</button><button class="btn btn-g" onclick="closeModal()">Cancel</button></div>`);
+  setTimeout(()=>{
+    const checkClash=()=>{
+      const d2=$('f-date').value,s=$('f-start').value,e=$('f-end').value;
+      if(!d2||!s||!e)return;
+      const cl=findClashes(null,d2,s,e,null);
+      $('f-clash').innerHTML=cl.length?`<div class="clash-box">⚠️ Overlaps with: ${cl.map(esc).join(', ')}</div>`:'';
+    };
+    ['f-date','f-start','f-end'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',checkClash)});
+  },100);
+}
+function saveTask(){
+  const title=$('f-title').value.trim();if(!title){toast('Enter a title');return}
+  if(!_actPick.current){toast('Choose an activity');return}
+  const t={id:uid(),title,activity:_actPick.current,date:$('f-date').value||iso(new Date()),start:$('f-start').value,end:$('f-end').value,al:readAlarm('f'),priority:$('f-pri').value,dl:readDeadline('f'),dlMet:null,seq:$('f-seq').checked,seqRepeat:{on:$('f-seqrep').checked,every:Math.max(1,parseInt($('f-seqevery').value)||2)},note:$('f-note').value.trim(),status:'open',stopReason:'',subs:[]};
+  TASKS.push(t);save();closeModal();toast('Task added');render();
+  if(window.Notification&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}
+}
+
+function editTask(tid){
+  const t=findT(tid);if(!t)return;
+  openModal(`<h3>Edit task</h3>
+   ${actPickerHTML(t.activity,'e-act')}
+   <label class="lbl">Title</label><input class="inp" id="e-title" value="${esc(t.title)}"/>
+   <label class="lbl">Date</label><input class="inp" id="e-date" type="date" value="${t.date}"/>
+   <div class="row"><div style="flex:1"><label class="lbl">Start</label><input class="inp" id="e-start" type="time" value="${t.start||''}"/></div><div style="flex:1"><label class="lbl">End</label><input class="inp" id="e-end" type="time" value="${t.end||''}"/></div></div>
+   <div id="e-clash"></div>
+   ${priorityFieldHTML('e',t.priority)}
+   ${deadlineFieldsHTML('e',t.dl)}
+   <label class="lbl">Note</label><textarea class="inp" id="e-note">${esc(t.note)}</textarea>
+   <div class="row"><button class="btn" onclick="saveEditTask('${tid}')">Save</button><button class="btn btn-g" onclick="closeModal()">Cancel</button></div>`);
+  setTimeout(()=>{
+    const checkClash=()=>{
+      const d=$('e-date').value,s=$('e-start').value,e=$('e-end').value;
+      if(!d||!s||!e)return;
+      const cl=findClashes(tid,d,s,e,null);
+      $('e-clash').innerHTML=cl.length?`<div class="clash-box">⚠️ Overlaps with: ${cl.map(esc).join(', ')}</div>`:'';
+    };
+    ['e-date','e-start','e-end'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',checkClash)});
+  },100);
+}
+function saveEditTask(tid){
+  const t=findT(tid);if(!t)return;
+  t.title=$('e-title').value.trim()||t.title;
+  t.activity=_actPick.current||t.activity;
+  t.date=$('e-date').value||t.date;
+  t.start=$('e-start').value;t.end=$('e-end').value;
+  t.note=$('e-note').value.trim();
+  t.priority=$('e-pri').value;
+  t.dl=readDeadline('e');
+  if(t.status==='done'){if(t.doneAt&&t.dl)t.dlMet=t.doneAt<=dlAt(t);else t.dlMet=null}
+  save();closeModal();toast('Task updated');render();
+}
+
+/* ===== subtask form (no activity required) ===== */
+function openSubForm(tid,sid){
+  const t=findT(tid);if(!t)return;
+  const s=sid?t.subs.find(x=>x.id===sid):null;
+  const lastEnd=t.subs.length?t.subs.map(x=>x.end).filter(Boolean).sort().pop():t.start;
+  const st=s?s.start:(lastEnd||'09:00');
+  const en=s?s.end:fromMin(toMin(st)+30);
+  openModal(`<h3>${s?'Edit subtask':'New subtask'}</h3>
+   <label class="lbl">What needs doing</label><input class="inp" id="s-title" value="${s?esc(s.title):''}" placeholder="e.g. Go to the market"/>
+   <div class="row"><div style="flex:1"><label class="lbl">Start</label><input class="inp" id="s-start" type="time" value="${st}"/></div><div style="flex:1"><label class="lbl">End</label><input class="inp" id="s-end" type="time" value="${en}"/></div></div>
+   ${durationBoxHTML('s-start','s-end')}
+   <div id="s-clash"></div>
+   ${alarmPickerHTML('s',s?alarmOf(s):{on:true,beep:false,mode:'start',mins:5})}
+   <label class="lbl">Note (optional, for your journal)</label><textarea class="inp" id="s-note">${s?esc(s.note):''}</textarea>
+   <div class="row"><button class="btn" onclick="saveSub('${tid}','${sid||''}')">Save</button>
+   ${s?`<button class="btn btn-d" onclick="delSub('${tid}','${sid}');closeModal()">Delete</button>`:''}
+   <button class="btn btn-g" onclick="closeModal()">Cancel</button></div>`);
+  setTimeout(()=>{
+    const checkClash=()=>{
+      const sv=$('s-start').value,ev=$('s-end').value;if(!sv||!ev)return;
+      const cl=findClashes(tid,t.date,sv,ev,sid);
+      $('s-clash').innerHTML=cl.length?`<div class="clash-box">⚠️ Overlaps with: ${cl.map(esc).join(', ')}</div>`:'';
+    };
+    ['s-start','s-end'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',checkClash)});
+  },100);
+}
+function saveSub(tid,sid){
+  const t=findT(tid);if(!t)return;
+  const title=$('s-title').value.trim();if(!title){toast('Enter what needs doing');return}
+  const al=readAlarm('s');const data={title,start:$('s-start').value,end:$('s-end').value,al:al,alarm:al.on,note:$('s-note').value.trim()};
+  if(sid){Object.assign(t.subs.find(x=>x.id===sid),data)}
+  else{t.subs.push(Object.assign({id:uid(),done:false,extras:[],pushed:0},data))}
+  checkAutoComplete(t);
+  save();closeModal();toast(sid?'Subtask updated':'Subtask added');render();
+}
+function delSub(tid,sid){
+  const t=findT(tid);if(!t)return;
+  t.subs=t.subs.filter(x=>x.id!==sid);
+  checkAutoComplete(t);
+  save();toast('Subtask deleted');render();
+}
+function openPush(tid,sid){
+  const btns=SET.pushTimes.map(n=>`<button class="btn btn-g" onclick="pushBlock('${tid}','${sid}',${n});closeModal()">+${n} min</button>`).join('');
+  openModal(`<h3>Push by how long?</h3><div class="row">${btns}</div>
+   <label class="lbl" style="margin-top:.8rem">Custom minutes</label>
+   <div class="row"><input class="inp" id="p-c" type="number" min="1" placeholder="e.g. 20" style="flex:1;margin:0"/><button class="btn" onclick="const v=parseInt($('p-c').value);if(v>0){pushBlock('${tid}','${sid}',v);closeModal()}">Push</button></div>
+   <div class="row" style="margin-top:.8rem"><button class="btn btn-g" onclick="closeModal()">Cancel</button></div>`);
+}
+
+/* ===== Today ===== */
+function taskCard(t,day){
+  const p=progress(t);
+  const nowT=(day===iso(new Date())&&t.status==='open'&&t.start&&t.end&&nowMin()>=toMin(t.start)&&nowMin()<=toMin(t.end));
+  const act=actById(t.activity);
+  const badge=t.unplanned?'<span class="pill pill-un">Unplanned</span>':t.status==='done'?'<span class="pill pill-ok">Completed</span>':t.status==='stopped'?'<span class="pill pill-stop">Stopped</span>':(isCarried(t,day)?'<span class="pill pill-warn">Carried over</span>':'');
+  const steps=t.subs.length
+    ?`<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.n}" aria-valuenow="${p.d}"><div style="width:${p.pct}%;background:${act.color}"></div></div><div class="task-time">${p.d} of ${p.n} subtasks done</div>`
+    :(t.note?`<div class="task-time" style="margin-top:.4rem">${esc(t.note.length>70?t.note.slice(0,70)+'...':t.note)}</div>`:'');
+  return `<div class="card task ${nowT?'now':''}" id="card-${t.id}" tabindex="0" role="button" aria-label="${esc(t.title)}" onclick="if(clickGuard())openTaskPage('${t.id}')">
+   <div class="task-top">
+    <div style="display:flex;align-items:flex-start;gap:.5rem">
+     <div class="act-dot" style="background:${act.color};margin-top:.35rem"></div>
+     <div><div class="task-title">${esc(t.title)}</div><div class="task-time">${act.emoji} ${t.start||''}${t.end?' – '+t.end:''}${nowT?' · now':''}</div></div>
+    </div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:.25rem">${badge}${priPill(t)}${dlBadge(t)}</div>
+   </div>${t.dl&&t.dl.date?`<div class="task-time" style="margin-top:.3rem">&#9201; ${dlText(t)}</div>`:''}${steps}${nudgeHTML(t,day)}</div>`;
+}
+function nudgeHTML(t,day){
+  if(t.status!=='open'||day!==iso(new Date()))return'';
+  const n=Math.round((pd(day)-pd(t.date))/86400000);if(n<3)return'';
+  return `<div class="nudge" onclick="event.stopPropagation()"><div class="t">Carried over ${n} days. Do it now, or stop it?</div>
+   <div class="row"><button class="btn btn-s" onclick="openTaskPage('${t.id}')">Do it now</button><button class="btn btn-d btn-s" onclick="stopTask('${t.id}')">Stop it</button></div></div>`;
+}
+function renderToday(){
+  const day=iso(new Date()),d=new Date();
+  $('today-date').textContent=`${DW[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`;
+  const list=tasksOn(day).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  $('today-list').innerHTML=list.length?list.map(t=>taskCard(t,day)).join(''):'<div class="empty">Nothing planned yet.<br>Tap + to plan your day.</div>';
+  /* attach long-press (opens context menu) & keyboard handlers to each card */
+  list.forEach(t=>{
+    const el=$('card-'+t.id);if(!el)return;
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();openTaskPage(t.id)}
+    });
+    longPress(el,evt=>{openTaskCtx(t.id,evt)});
+  });
+}
+
+/* ===== Calendar ===== */
+function renderCal(){
+  const v=ST.view,y=v.getFullYear(),m=v.getMonth();
+  $('cal-title').textContent=`${MO[m]} ${y}`;
+  $('cal-dow').innerHTML=DW.map(x=>`<div class="cal-dow">${x}</div>`).join('');
+  $('cal-dow').style.gridAutoRows='1.4rem';
+  const first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),today=iso(new Date());
+  let h='';for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=dim;d++){
+    const di=`${y}-${pad(m+1)}-${pad(d)}`;const ts=tasksOn(di);
+    const hasOpen=ts.some(t=>t.status==='open'),hasDone=ts.some(t=>t.status==='done'&&(t.doneOn||t.date)===di),hasStop=ts.some(t=>t.status==='stopped'&&(t.stoppedOn||t.date)===di);
+    const dots=ts.length?`<div class="dots">${hasOpen?'<span class="dot"></span>':''}${hasDone?'<span class="dot c"></span>':''}${hasStop?'<span class="dot s"></span>':''}</div>`:'';
+    h+=`<div class="cal-day ${di===today?'today':''} ${di===ST.sel?'sel':''}" onclick="selDay('${di}')" role="button" aria-label="${di}">${d}${dots}</div>`;
+  }
+  $('cal-grid').innerHTML=h;
+  const sd=pd(ST.sel);$('cal-day-lbl').textContent=`${DW[sd.getDay()]} ${sd.getDate()} ${MO[sd.getMonth()]}`;
+  const list=tasksOn(ST.sel).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  $('cal-day-list').innerHTML=list.length?list.map(t=>taskCard(t,ST.sel)).join(''):'<div class="hdr-sub">No tasks on this day. Tap + to add one.</div>';
+  list.forEach(t=>{
+    const el=$('card-'+t.id);if(!el)return;
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTaskPage(t.id)}});
+    longPress(el,evt=>{openTaskCtx(t.id,evt)});
+  });
+}
+function selDay(d){ST.sel=d;renderCal()}
+function chMonth(o){ST.view=new Date(ST.view.getFullYear(),ST.view.getMonth()+o,1);renderCal()}
+(function(){let sx=0,sy=0;const w=document.getElementById('s-cal');
+ if(!w)return;
+ w.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ w.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&e.target.closest('.cal-grid'))chMonth(dx<0?1:-1)},{passive:true})})();
+
+/* ===== Journal ===== */
+const J={q:'',status:'all',range:'all',task:'',late:false};
+function inRange(dayIso,r){
+  if(r==='all')return true;const now=new Date();now.setHours(0,0,0,0);const d=pd(dayIso);const diff=(now-d)/86400000;
+  return r==='today'?diff===0:r==='week'?diff<7:r==='month'?diff<31:diff<366;
+}
+function jFilterCount(){let c=0;if(J.status!=='all')c++;if(J.range!=='all')c++;if(J.task)c++;if(J.late)c++;return c}
+function openJournalFilter(){
+  const names=[...new Set(TASKS.map(t=>t.title))].sort();
+  openModal(`<h3>Filter journal</h3>
+   <div class="sec" style="margin-top:0">Status</div>
+   <div class="chips">${[['all','All'],['open','Open'],['done','Completed'],['stopped','Stopped']].map(([k,l])=>`<button class="chip ${J.status===k?'on':''}" onclick="J.status='${k}';this.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on');updateJBadge()">${l}</button>`).join('')}</div>
+   <div class="sec">Date range</div>
+   <div class="chips">${[['all','Any'],['today','Today'],['week','7 days'],['month','30 days'],['year','Year']].map(([k,l])=>`<button class="chip ${J.range===k?'on':''}" onclick="J.range='${k}';this.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on');updateJBadge()">${l}</button>`).join('')}</div>
+   <div class="sec">Task</div>
+   <select class="inp" onchange="J.task=this.value;updateJBadge()"><option value="">All tasks</option>${names.map(n=>`<option ${J.task===n?'selected':''} value="${esc(n)}">${esc(n)}</option>`).join('')}</select>
+   <div class="sw"><span>Pushed / ran late only</span><input type="checkbox" ${J.late?'checked':''} onchange="J.late=this.checked;updateJBadge()" style="width:1.4rem;height:1.4rem"/></div>
+   <div class="row" style="margin-top:.5rem"><button class="btn" onclick="closeModal();renderJournal()">Apply</button><button class="btn btn-g" onclick="J.status='all';J.range='all';J.task='';J.late=false;updateJBadge();closeModal();renderJournal()">Reset</button></div>`);
+}
+function updateJBadge(){
+  const c=jFilterCount();
+  const btn=$('j-filter-btn');const badge=$('j-filter-badge');
+  if(btn)btn.classList.toggle('active-filter',c>0);
+  if(badge){badge.style.display=c?'flex':'none';badge.textContent=c||''}
+}
+function renderJournal(){
+  updateJBadge();
+  const q=J.q.toLowerCase();const out=[];
+  TASKS.forEach(t=>{
+    if(J.status!=='all'&&t.status!==J.status)return;
+    if(J.task&&t.title!==J.task)return;
+    if(!inRange(t.date,J.range))return;
+    const entries=[];
+    if(t.note)entries.push({kind:'Task note',text:t.note,title:t.title});
+    if(t.status==='stopped'&&t.stopReason)entries.push({kind:'Why stopped',text:t.stopReason,title:t.title});
+    t.subs.forEach(s=>{if(s.note&&(!J.late||s.pushed))entries.push({kind:s.title+(s.pushed?` · pushed ${s.pushed}×`:''),text:s.note,title:t.title})});
+    entries.filter(e=>!q||(e.text+' '+e.title+' '+e.kind).toLowerCase().includes(q)).forEach(e=>out.push(Object.assign({t},e)));
+  });
+  out.sort((a,b)=>b.t.date.localeCompare(a.t.date));
+  const actColor=t=>actById(t.activity).color;
+  $('j-list').innerHTML=out.length?out.map(e=>`<div class="card task" role="button" tabindex="0" onclick="openTaskPage('${e.t.id}')"><div class="task-top"><div style="display:flex;gap:.5rem;align-items:flex-start"><div class="act-dot" style="background:${actColor(e.t)};margin-top:.3rem"></div><div class="task-title">${esc(e.title)}</div></div><span class="pill ${e.t.status==='done'?'pill-ok':e.t.status==='stopped'?'pill-stop':''}">${e.t.status}</span></div><div class="task-time">${e.t.date} · ${esc(e.kind)}</div><div class="sub-note">${esc(e.text)}</div></div>`).join(''):'<div class="empty">No journal entries match.</div>';
+}
+
+/* ===== Statistics ===== */
+const SR={r:'week'};
+function renderStats(){
+  const chips=[['week','This week'],['month','This month'],['year','This year']];
+  $('st-range').innerHTML=chips.map(([k,l])=>`<button class="chip ${SR.r===k?'on':''}" onclick="SR.r='${k}';renderStats()">${l}</button>`).join('');
+  const now=new Date();now.setHours(0,0,0,0);
+  let start;
+  if(SR.r==='week'){start=new Date(now);start.setDate(now.getDate()-now.getDay())}
+  else if(SR.r==='month')start=new Date(now.getFullYear(),now.getMonth(),1);
+  else start=new Date(now.getFullYear(),0,1);
+  const si=iso(start),ts=TASKS.filter(t=>t.date>=si);
+  const done=ts.filter(t=>t.status==='done').length,stopped=ts.filter(t=>t.status==='stopped').length,open=ts.filter(t=>t.status==='open').length;
+  let subTotal=0,subDone=0,onTime=0,pushed=0;
+  ts.forEach(t=>t.subs.forEach(s=>{subTotal++;if(s.done){subDone++;if(!s.pushed)onTime++}if(s.pushed)pushed++}));
+  const dlTasks=ts.filter(t=>t.status==='done'&&t.dl&&t.dl.date&&!t.unplanned);
+  const dlEarly=dlTasks.filter(t=>t.dlMet===true).length,dlLate=dlTasks.filter(t=>t.dlMet===false).length;
+  const dlOver=ts.filter(t=>t.status==='open'&&t.dl&&t.dl.date&&dlAt(t)<Date.now()).length;
+  const dlPct=dlTasks.length?Math.round(dlEarly/dlTasks.length*100):0;
+  let streak=0;for(let i=0;i<366;i++){const d=new Date(now);d.setDate(now.getDate()-i);const di=iso(d);
+    const dayTasks=TASKS.filter(t=>t.date===di);const ok=dayTasks.length&&dayTasks.every(t=>t.status==='done');
+    if(ok)streak++;else if(i===0&&!dayTasks.length)continue;else if(i===0)continue;else break}
+  const actMap={};ts.forEach(t=>{
+    if(t.status!=='done')return;
+    const aid=t.activity||'none';
+    actMap[aid]=(actMap[aid]||0)+1;
+  });
+  const actEntries=Object.entries(actMap).sort((a,b)=>b[1]-a[1]);
+  const totalAct=actEntries.reduce((s,[,v])=>s+v,0)||1;
+  let ringHTML='<div style="text-align:center;color:var(--md-on-surface-var);font-size:.85rem;padding:1rem 0">No completed tasks this period.</div>';
+  if(actEntries.length){
+    const R=50,cx=60,cy=60,strokeW=16;
+    let offset=0;
+    const slices=actEntries.map(([aid,cnt])=>{
+      const a=actById(aid);const pct=cnt/totalAct;
+      const dash=pct*2*Math.PI*R;const gap=2*Math.PI*R-dash;
+      const s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${a.color}" stroke-width="${strokeW}" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-offset*2*Math.PI*R).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      offset+=pct;return{s,a,cnt,pct};
+    });
+    const legendItems=slices.map(({a,cnt,pct})=>`<div class="act-legend-row"><div class="act-legend-dot" style="background:${a.color}"></div><span>${a.emoji} ${esc(a.name)}</span><span style="margin-left:auto;font-weight:600">${cnt} (${Math.round(pct*100)}%)</span></div>`).join('');
+    ringHTML=`<div class="act-ring-wrap">
+     <svg viewBox="0 0 120 120" width="120" height="120" style="flex-shrink:0">${slices.map(sl=>sl.s).join('')}<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13" fill="var(--md-on-surface)">${done}</text></svg>
+     <div class="act-legend">${legendItems}</div></div>`;
+  }
+  let bars=[];
+  if(SR.r==='year'){for(let m=0;m<12;m++){const n=TASKS.filter(t=>t.status==='done'&&pd(t.doneOn||t.date).getFullYear()===now.getFullYear()&&pd(t.doneOn||t.date).getMonth()===m).length;bars.push([MO[m].slice(0,1),n])}}
+  else{const days=SR.r==='week'?7:new Date(now.getFullYear(),now.getMonth()+1,0).getDate();for(let i=0;i<days;i++){const d=new Date(start);d.setDate(start.getDate()+i);const di=iso(d);bars.push([SR.r==='week'?DW[d.getDay()].slice(0,2):String(d.getDate()),TASKS.filter(t=>t.status==='done'&&(t.doneOn||t.date)===di).length])}}
+  const mx=Math.max(1,...bars.map(b=>b[1]));
+  const barColour=di=>{
+    const dm={};
+    TASKS.filter(t=>t.status==='done'&&(t.doneOn||t.date)===di).forEach(t=>{const aid=t.activity||'none';dm[aid]=(dm[aid]||0)+1});
+    const top=Object.entries(dm).sort((a,b)=>b[1]-a[1])[0];
+    return top?actById(top[0]).color:'var(--md-primary)';
+  };
+  $('st-body').innerHTML=`
+   <div class="stat-grid">
+    <div class="stat" onclick="goJ('done')"><b>${done}</b><span>Completed</span></div>
+    <div class="stat" onclick="goJ('stopped')"><b>${stopped}</b><span>Stopped</span></div>
+    <div class="stat" onclick="goJ('open')"><b>${open}</b><span>Still open</span></div>
+    <div class="stat"><b>${streak}</b><span>Day streak</span></div>
+   </div>
+   <div class="card"><div class="sec" style="margin-top:0">Deadlines</div>
+    ${dlTasks.length||dlOver?`
+    <div class="row" style="justify-content:space-between"><span>Finished before the deadline</span><b>${dlEarly} of ${dlTasks.length}</b></div>
+    <div class="bar" style="margin:.4rem 0 .6rem" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${dlPct}" aria-label="Finished before deadline"><div style="width:${dlPct}%;background:var(--md-success)"></div></div>
+    <div class="row" style="justify-content:space-between"><span>Finished late</span><b>${dlLate}</b></div>
+    <div class="row" style="justify-content:space-between"><span>Open and overdue</span><b>${dlOver}</b></div>
+    <div class="row" style="justify-content:space-between"><span>On-time rate</span><b>${dlPct}%</b></div>
+    ${['high','medium','low'].map(k=>{const g=dlTasks.filter(t=>(t.priority||'medium')===k);if(!g.length)return'';const e=g.filter(t=>t.dlMet===true).length;return`<div class="row" style="justify-content:space-between"><span>${k[0].toUpperCase()+k.slice(1)} priority on time</span><b>${e} of ${g.length}</b></div>`}).join('')}`
+    :'<div class="hdr-sub">No tasks with deadlines in this period yet. Add a deadline when you create a task.</div>'}
+   </div>
+   <div class="card"><div class="sec" style="margin-top:0">Time by activity</div>${ringHTML}</div>
+   <div class="card"><div class="sec" style="margin-top:0">Subtasks</div>
+    <div class="row" style="justify-content:space-between"><span>Finished</span><b>${subDone} of ${subTotal}</b></div>
+    <div class="row" style="justify-content:space-between"><span>On time</span><b>${onTime}</b></div>
+    <div class="row" style="justify-content:space-between" onclick="J.late=true;goJ('all')"><span>Pushed</span><b>${pushed}</b></div>
+   </div>
+   <div class="card"><div class="sec" style="margin-top:0">Tasks completed</div>
+    <div class="chart">${bars.map(b=>`<div><i style="height:${Math.round(b[1]/mx*100)}%;background:${barColour(b[0])}"></i>${b[0]}</div>`).join('')}</div>
+   </div>`;
+}
+function goJ(status){J.status=status;J.range=SR.r==='week'?'week':SR.r==='month'?'month':'year';switchTab('journal')}
+
+/* ===== Activities screen ===== */
+function renderActivities(){
+  $('fab').style.display='none';
+  const wrap=$('act-list-wrap');
+  wrap.innerHTML=`<div class="card">${ACTS.map(a=>`<div class="act-list-item" onclick="openEditActivity('${a.id}')"><div class="act-swatch" style="background:${a.color}">${a.emoji}</div><div class="act-name">${esc(a.name)}</div><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--md-on-surface-var)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>`).join('')}</div>
+   <button class="btn btn-g" style="width:100%;margin-top:.4rem" onclick="openNewActivity(false)">+ New activity</button>`;
+}
+const PRESET_COLORS=[
+  {hex:'#5C6BC0',name:'Indigo'},{hex:'#42A5F5',name:'Blue'},{hex:'#26C6DA',name:'Cyan'},
+  {hex:'#26A69A',name:'Teal'},{hex:'#66BB6A',name:'Green'},{hex:'#D4E157',name:'Lime'},
+  {hex:'#FFCA28',name:'Yellow'},{hex:'#FFA726',name:'Orange'},{hex:'#FF7043',name:'Deep Orange'},
+  {hex:'#EF5350',name:'Red'},{hex:'#EC407A',name:'Pink'},{hex:'#AB47BC',name:'Purple'},
+  {hex:'#8D6E63',name:'Brown'},{hex:'#78909C',name:'Blue Grey'},{hex:'#90909A',name:'Grey'},
+  {hex:'#ffffff',name:'White'},{hex:'#000000',name:'Black'},
+];
+const PRESET_EMOJIS=[
+  '💼','🖥️','📊','📈','📉','🗂️','📋','📌','🖊️','✍️','📝','📖','📚','🎓','🏫','🔬','🧪','🔭','⚖️','🏛️',
+  '🏠','🧹','🧺','🍳','🛁','🛒','🔧','🔨','💡','🌿','🪴',
+  '🍽️','🥗','🍲','🥘','🍜','🍔','🥪','🍎','🍌','☕','🧃','🥤','🍺','🍷',
+  '🏃','🏋️','🧘','🚴','🤸','💊','🩺','🩻','😴','🛌','🧠','💪','🦷','👁️',
+  '🙏','⛪','🕌','🕍','✝️','☪️','🕉️','☯️','📿','🕯️','🌸',
+  '🤝','👨‍👩‍👧','👫','🗣️','💬','🎉','🎂','💌','📞','📲',
+  '🚗','✈️','🚂','🚢','🏖️','🗺️','🧳','⛽','🏕️','🌍',
+  '🎮','🎵','🎸','🎹','🎨','🖼️','📷','🎬','📺','🎯','⚽','🏀','🎾','♟️','🧩','📰','🃏','🎲',
+  '💰','💳','🏦','📧','🗓️','⏰','📅','🔑','📦','🛡️',
+  '🌞','🌙','⭐','🌧️','❄️','🌊','🌳','🐾','🐕','🐈',
+];
+let _newActFromForm=false;
+function actFormHTML(name,emoji,color,saveBtn){
+  const emojiOpts=PRESET_EMOJIS.map(e=>`<option value="${e}" ${emoji===e?'selected':''}>${e}</option>`).join('');
+  const colorOpts=PRESET_COLORS.map(c=>`<option value="${c.hex}" ${color===c.hex?'selected':''}>${c.name}</option>`).join('');
+  return`<label class="lbl">Name</label><input class="inp" id="af-name" value="${esc(name)}" placeholder="e.g. Housework"/>
+   <div class="row" style="gap:.5rem;align-items:flex-end;margin-bottom:.7rem">
+    <div style="flex:1"><label class="lbl">Emoji</label>
+     <div style="display:flex;gap:.4rem;align-items:center">
+      <div id="af-emoji-preview" style="font-size:1.6rem;line-height:1;width:2.4rem;text-align:center">${emoji}</div>
+      <select class="inp" id="af-emoji" style="margin:0;flex:1" onchange="$('af-emoji-preview').textContent=this.value">${emojiOpts}</select>
+     </div>
+    </div>
+    <div style="flex:1"><label class="lbl">Colour</label>
+     <div style="display:flex;gap:.4rem;align-items:center">
+      <div id="af-color-preview" style="width:1.6rem;height:1.6rem;border-radius:50%;background:${color};flex-shrink:0"></div>
+      <select class="inp" id="af-color" style="margin:0;flex:1" onchange="$('af-color-preview').style.background=this.value">${colorOpts}</select>
+     </div>
+    </div>
+   </div>
+   ${saveBtn}`;
+}
+function openNewActivity(fromForm){
+  _newActFromForm=fromForm;
+  openModal(`<h3>New activity</h3>
+   ${actFormHTML('','😀','#5C6BC0',`<div class="row"><button class="btn" onclick="saveNewActivity()">Create</button><button class="btn btn-g" onclick="closeModal()">Cancel</button></div>`)}`);
+}
+function saveNewActivity(){
+  const name=$('af-name').value.trim();if(!name){toast('Enter a name');return}
+  const emoji=$('af-emoji').value||'😀';
+  const color=$('af-color').value||'#5C6BC0';
+  const a={id:uid(),name,emoji,color};
+  ACTS.push(a);saveActs();
+  if(_newActFromForm){
+    closeModal();toast('Activity created — select it from the dropdown');
+  }else{
+    closeModal();renderActivities();
+  }
+}
+function openEditActivity(id){
+  const a=ACTS.find(x=>x.id===id);if(!a)return;
+  openModal(`<h3>Edit activity</h3>
+   ${actFormHTML(a.name,a.emoji,a.color,`<div class="row"><button class="btn" onclick="saveEditActivity('${id}')">Save</button><button class="btn btn-d" onclick="deleteActivity('${id}')">Delete</button><button class="btn btn-g" onclick="closeModal()">Cancel</button></div>`)}`);
+}
+function saveEditActivity(id){
+  const a=ACTS.find(x=>x.id===id);if(!a)return;
+  a.name=$('af-name').value.trim()||a.name;
+  a.emoji=$('af-emoji').value||a.emoji;
+  a.color=$('af-color').value||a.color;
+  saveActs();closeModal();renderActivities();toast('Updated');
+}
+function deleteActivity(id){
+  if(ACTS.length<=1){toast("Can't delete the last activity");return}
+  if(!confirm('Delete this activity? Tasks using it will keep their data.'))return;
+  ACTS=ACTS.filter(a=>a.id!==id);saveActs();closeModal();renderActivities();toast('Deleted');
+}
+
+/* ===== Settings ===== */
+
+/* ===== slide-out menu ===== */
+function openDrawer(){
+  const d=$('drawer'),s=$('drawer-scrim');
+  d.style.transform='';d.classList.remove('dragging');
+  s.classList.add('show');
+  requestAnimationFrame(()=>{d.classList.add('open');s.classList.add('vis')});
+}
+function closeDrawer(){
+  const d=$('drawer'),s=$('drawer-scrim');
+  d.style.transform='';d.classList.remove('dragging','open');
+  s.classList.remove('vis');
+  setTimeout(()=>{if(!d.classList.contains('open'))s.classList.remove('show')},260);
+}
+(function(){
+  const d=$('drawer');let x0=null,y0=null,dx=0,horiz=false;
+  d.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;horiz=false;d.classList.add('dragging')},{passive:true});
+  d.addEventListener('touchmove',e=>{
+    if(x0===null)return;const t=e.touches[0];
+    const mx=t.clientX-x0,my=t.clientY-y0;
+    if(!horiz&&Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my))horiz=true;
+    if(horiz){dx=Math.max(0,mx);d.style.transform='translateX('+dx+'px)'}
+  },{passive:true});
+  d.addEventListener('touchend',()=>{
+    if(x0===null)return;x0=null;d.classList.remove('dragging');
+    if(dx>60)closeDrawer();else d.style.transform='';
+  });
+})();
+
+/* ===== settings page (own screen, no longer a pop-up) ===== */
+let _settingsBack='today';
+function openSettings(){
+  _settingsBack=ST.tab||'today';
+  const pt=SET.pushTimes.join(', ');
+  $('settings-body').innerHTML=`
+   <div class="sw"><span>Alarms on</span><input type="checkbox" ${SET.alarmsOn?'checked':''} onchange="SET.alarmsOn=this.checked;saveSet()" style="width:1.4rem;height:1.4rem"/></div>
+   <div class="sw"><span>Light mode</span><input type="checkbox" ${SET.dark?'':'checked'} onchange="SET.dark=!this.checked;saveSet();applyTheme()" style="width:1.4rem;height:1.4rem"/></div>
+   <label class="lbl">Alarm sound</label><select class="inp" onchange="SET.sound=this.value;saveSet();beep(2)"><option value="beep" ${SET.sound==='beep'?'selected':''}>Beep</option><option value="chime" ${SET.sound==='chime'?'selected':''}>Chime</option><option value="bell" ${SET.sound==='bell'?'selected':''}>Bell</option></select>
+   <label class="lbl">Volume</label><input type="range" min="0.1" max="1" step="0.1" value="${SET.volume}" oninput="SET.volume=parseFloat(this.value);saveSet()" onchange="beep(1)" style="width:100%;margin-bottom:.8rem"/>
+   <label class="lbl">Push times (minutes, comma-separated)</label><input class="inp" id="set-push" value="${pt}" onchange="const a=this.value.split(',').map(x=>parseInt(x)).filter(x=>x>0);if(a.length){SET.pushTimes=a;saveSet()}"/>
+   <div class="sec">Home-screen widget</div>
+   <div class="sw"><span>Show deadline widget</span><input type="checkbox" ${SET.widgetOn?'checked':''} onchange="SET.widgetOn=this.checked;saveSet();syncWidget();toast(this.checked?'Widget on. Touch and hold your home screen, tap Widgets, then Day Planner.':'Widget off')" style="width:1.4rem;height:1.4rem"/></div>
+   <div class="hdr-sub" style="margin-bottom:.8rem">Shows all your unfinished tasks. Tasks with deadlines come first, soonest first, then the rest. Add it from your phone's widget list.</div>
+   <button class="btn btn-g" style="width:100%;margin-bottom:.8rem" onclick="addWidgetToHome()">Add widget to home screen</button>
+   <div class="sec">Activities</div>
+   <button class="btn btn-g" style="width:100%;margin-bottom:.8rem" onclick="closeSettingsPage();switchTab('activities')">Manage activities</button>
+   <div class="sec">Daily reminders</div>
+   <div class="sw"><span>Morning: plan your day</span><input type="checkbox" ${SET.morningOn?'checked':''} onchange="SET.morningOn=this.checked;saveSet()" style="width:1.4rem;height:1.4rem"/></div>
+   <input class="inp" type="time" value="${SET.morningAt}" onchange="SET.morningAt=this.value||'07:00';saveSet()"/>
+   <div class="sw"><span>Evening: account for the day</span><input type="checkbox" ${SET.eveningOn?'checked':''} onchange="SET.eveningOn=this.checked;saveSet()" style="width:1.4rem;height:1.4rem"/></div>
+   <input class="inp" type="time" value="${SET.eveningAt}" onchange="SET.eveningAt=this.value||'21:00';saveSet()"/>
+   <div class="sec">Your data</div>
+   <div class="row"><button class="btn btn-g btn-s" onclick="exportData()">Back up</button><button class="btn btn-g btn-s" onclick="$('imp').click()">Restore</button><button class="btn btn-d btn-s" onclick="clearAll()">Clear all</button></div>
+   <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)"/>`;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','in-l','in-r'));
+  const sc=$('s-settings');sc.classList.add('active');setTimeout(()=>sc.classList.add('in-l'),10);
+  $('fab').style.display='none';$('task-fab').style.display='none';
+  $('tab-bar').style.display='none';
+  closeDial();
+}
+function closeSettingsPage(){
+  $('s-settings').classList.remove('active','in-l','in-r');
+  $('tab-bar').style.display='';
+  switchTab(_settingsBack||'today');
+}
+function applyTheme(){document.body.classList.toggle('lm',!SET.dark);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=SET.dark?'#121318':'#FBF8FF'}
+function exportData(){const b=new Blob([JSON.stringify({tasks:TASKS,settings:SET,activities:ACTS},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='planner-backup-'+iso(new Date())+'.json';a.click()}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d.tasks)){TASKS=d.tasks;if(d.settings)SET=Object.assign(SET,d.settings);if(d.activities)ACTS=d.activities;save();saveSet();saveActs();applyTheme();closeModal();render();toast('Restored')}else toast('Not a valid backup')}catch(e){toast('Not a valid backup')}};r.readAsText(f)}
+function clearAll(){if(!confirm('Delete every task and note? This cannot be undone.'))return;TASKS=[];save();closeModal();render();toast('Cleared')}
+
+/* ===== FAB dial ===== */
+function toggleDial(){const o=!$('dial').classList.contains('show');$('dial').classList.toggle('show',o);$('scrim').classList.toggle('show',o);$('fab').classList.toggle('open',o)}
+function closeDial(){$('dial').classList.remove('show');$('scrim').classList.remove('show');$('fab').classList.remove('open')}
+
+/* ===== Unplanned time ===== */
+function openUnplanned(prefDate,prefStart,prefEnd){
+  const d=prefDate||(ST.tab==='cal'?ST.sel:ST.tab==='schedule'?SCH.date:iso(new Date()));
+  const n=nowMin();
+  openModal(`<h3>Account for unplanned time</h3><div class="hdr-sub" style="margin-bottom:.6rem">Log what you did, even if it was not in your plan.</div>
+   ${actPickerHTML(null,'u-act')}
+   <label class="lbl">What did you do</label><input class="inp" id="u-title" placeholder="e.g. Had my bath, saw a friend"/>
+   <label class="lbl">Date</label><input class="inp" id="u-date" type="date" value="${d}"/>
+   <div class="row"><div style="flex:1"><label class="lbl">From</label><input class="inp" id="u-start" type="time" value="${prefStart||fromMin(Math.max(0,n-60))}"/></div>
+   <div style="flex:1"><label class="lbl">To</label><input class="inp" id="u-end" type="time" value="${prefEnd||fromMin(n)}"/></div></div>
+   <label class="lbl">Note (optional)</label><textarea class="inp" id="u-note"></textarea>
+   <div class="row"><button class="btn" onclick="saveUnplanned()">Save</button><button class="btn btn-g" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveUnplanned(){
+  const title=$('u-title').value.trim();if(!title){toast('Enter what you did');return}
+  if(!_actPick.current){toast('Choose an activity');return}
+  const d=$('u-date').value||iso(new Date());
+  TASKS.push({id:uid(),title,activity:_actPick.current,date:d,start:$('u-start').value,end:$('u-end').value,note:$('u-note').value.trim(),status:'done',doneOn:d,stopReason:'',subs:[],unplanned:true});
+  save();closeModal();toast('Logged');render();
+}
+
+/* ===== reminders ===== */
+let REM={};
+function reminders(){
+  const key=iso(new Date());const m=nowMin();
+  const fire=(id,title,body)=>{const k=key+id;if(REM[k])return;REM[k]=1;beep(2);try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body})}catch(e){};toast(title)};
+  if(SET.morningOn&&toMin(SET.morningAt)===m)fire('am','Plan your day','Tap + to add your tasks');
+  if(SET.eveningOn&&toMin(SET.eveningAt)===m)fire('pm','End of day','Anything to account for?');
+}
+setInterval(()=>{if(!document.hidden)reminders()},15000);
+
+
+/* ===== Android alarm bridge (only runs inside the Android app) ===== */
+function syncAndroidAlarms(){
+  try{
+    if(!window.AndroidAlarms) return;
+    const list=[]; const now=Date.now(); const horizon=now+14*24*3600*1000;
+    // mode: 'alarm' = loud alarm sound, 'beep' = short beep only, 'both' = alarm sound + beep
+    const modeOf=a=>a.on&&a.beep?'both':a.on?'alarm':a.beep?'beep':null;
+    const addAt=(id,date,minuteOfDay,title,body,a)=>{
+      if(minuteOfDay===null||minuteOfDay===undefined) return;
+      const mode=a?modeOf(a):'alarm'; if(!mode) return;
+      const d=pd(date); d.setHours(0,0,0,0);
+      const at=d.getTime()+minuteOfDay*60000;   // minuteOfDay can be negative (before) or past 1440
+      if(at>now && at<horizon) list.push({id:id+'@'+at,at:at,title:title,body:body,mode:mode});
+    };
+    const addAbs=(id,at,title,body,a)=>{
+      const mode=modeOf(a); if(!mode) return;
+      if(at>now && at<horizon) list.push({id:id+'@'+at,at:at,title:title,body:body,mode:mode});
+    };
+    if(SET.alarmsOn){
+      TASKS.forEach(t=>{
+        if(t.status!=='open') return;
+        addAt('t-'+t.id,t.date,alarmMinute(t),'Time for: '+t.title,'Main task',alarmOf(t));
+        if(t.seq){
+          // sequence mode: only the running subtask has a known due time
+          const s=(t.subs||[]).find(x=>!x.done);
+          if(s&&s.runStartAt){
+            const due=s.runStartAt+subDur(s)*60000;
+            const a=alarmOf(s);
+            addAbs('q-'+s.id,due,'Time is up: '+s.title,t.title,a);
+            const rep=t.seqRepeat||{on:false};
+            if(rep.on){
+              const gap=(rep.every||2)*60000;
+              for(let k=1;k<=5;k++) addAbs('q-'+s.id+'-r'+k,due+k*gap,'Still running: '+s.title,t.title,a);
+            }
+          }
+          return;
+        }
+        (t.subs||[]).forEach(s=>{
+          if(!s.done) addAt(s.id,t.date,alarmMinute(s),'Time for: '+s.title,t.title,alarmOf(s));
+          (s.extras||[]).forEach(x=>{
+            if(!x.done && alarmAny(s) && x.start) addAt(x.id,t.date,toMin(x.start),'Time for: '+s.title+' (extra time)',t.title,alarmOf(s));
+          });
+        });
+      });
+    }
+    for(let i=0;i<14;i++){
+      const day=new Date(); day.setDate(day.getDate()+i); const ds=iso(day);
+      if(SET.morningOn) addAt('am-'+ds,ds,toMin(SET.morningAt),'Plan your day','Tap + to add your tasks',{on:true,beep:false});
+      if(SET.eveningOn) addAt('pm-'+ds,ds,toMin(SET.eveningAt),'End of day','Anything to account for?',{on:true,beep:false});
+    }
+    window.AndroidAlarms.setAlarms(JSON.stringify(list));
+  }catch(e){}
+  syncWidget();
+}
+
+/* ===== home-screen widget: send open tasks that have a deadline ===== */
+function syncWidget(){
+  try{
+    if(!window.AndroidAlarms||!window.AndroidAlarms.setWidgetTasks)return;
+    const pr={high:0,medium:1,low:2};
+    const items=!SET.widgetOn?[]:TASKS.filter(t=>t.status==='open'&&!t.unplanned)
+      .map(t=>({id:t.id,title:t.title,due:(t.dl&&t.dl.date)?dlAt(t):null,pri:t.priority||'',date:t.date||''}))
+      .sort((a,b)=>{
+        if(a.due!==null&&b.due!==null)return a.due-b.due;
+        if(a.due!==null)return -1;
+        if(b.due!==null)return 1;
+        const pa=pr[a.pri]??1,pb=pr[b.pri]??1;
+        return pa-pb||String(a.date).localeCompare(String(b.date));
+      }).slice(0,30);
+    window.AndroidAlarms.setWidgetTasks(JSON.stringify(items));
+    if(window.AndroidAlarms.setWidgetEnabled)window.AndroidAlarms.setWidgetEnabled(!!SET.widgetOn);
+  }catch(e){}
+}
+function addWidgetToHome(){
+  try{
+    if(window.AndroidAlarms&&window.AndroidAlarms.requestPinWidget){
+      SET.widgetOn=true;saveSet();syncWidget();
+      const ok=window.AndroidAlarms.requestPinWidget();
+      toast(ok?'Confirm on the pop-up to place it':'Touch and hold your home screen, tap Widgets, then Day Planner');
+    }else toast('This only works inside the Android app');
+  }catch(e){toast('Touch and hold your home screen, tap Widgets, then Day Planner')}
+}
+// keep the widget fresh when the app opens, and whenever it comes back to the front
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{syncWidget()}catch(e){}}});
+// refresh deadline countdowns on screen every minute
+setInterval(()=>{if(!document.hidden&&(ST.tab==='today'||ST.tab==='cal'))try{render()}catch(e){}},60000);
+
+
+/* ===== Android back button: close things in order ===== */
+window.plannerBack=function(){
+  try{
+    if($('drawer').classList.contains('open')){closeDrawer();return true}
+    if($('ov').classList.contains('active')){closeModal();return true}
+    if($('s-settings').classList.contains('active')){closeSettingsPage();return true}
+    if($('s-task').classList.contains('active')){closeTaskPage();return true}
+  }catch(e){}
+  return false;
+};
+
+/* ===== start ===== */
+load();applyTheme();switchTab('today');tick();reminders();syncAndroidAlarms();
+setTimeout(()=>{const s=$('skeleton');if(s){s.style.opacity='0';setTimeout(()=>s.remove(),320)}},550);
+</script>
+</body>
+</html>
